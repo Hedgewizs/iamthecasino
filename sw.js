@@ -1,7 +1,7 @@
 // Service Worker for I Am The Casino - Offline Casino Floor Mode
-// Caches: /, /articles/casino/advantage-plays.html, /vpfree2_data.json, /assets/*
+// Caches: /, /articles/casino/advantage-plays.html, /directory/, /data/casinos.json, /assets/*
 
-const CACHE_NAME = 'iatc-cache-v1.2';
+const CACHE_NAME = 'iatc-cache-v1.3';
 const OFFLINE_CORE = [
   '/',
   '/about.html',
@@ -10,9 +10,15 @@ const OFFLINE_CORE = [
   '/articles/casino/blackjack-basic-strategy.html',
   '/articles/casino/baccarat-banker-vs-player.html',
   '/articles/casino/roulette-european-vs-american.html',
-  '/vpfree2_data.json',
   '/manifest.json',
-  '/assets/logo.webp'
+  '/assets/logo.webp',
+  '/directory/',
+  '/directory/index.html',
+  '/directory/assets/directory.css',
+  '/directory/assets/directory.js',
+  '/directory/assets/config.js',
+  '/directory/sitemap.xml',
+  '/data/casinos.json'
 ];
 
 // Install - cache core assets

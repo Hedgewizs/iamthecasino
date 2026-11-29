@@ -1,0 +1,697 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Casino Advantage Play Directory",
+  "currency": "USD",
+  "stale_after_days": 180,
+  "generated_at": "2026-11-29T00:00:00Z",
+  "regions": [
+    {
+      "id": "las-vegas-strip",
+      "label": "Las Vegas Strip"
+    },
+    {
+      "id": "downtown",
+      "label": "Downtown"
+    },
+    {
+      "id": "vegas-locals",
+      "label": "Vegas Locals"
+    },
+    {
+      "id": "cruise-ships",
+      "label": "Cruise Ships"
+    },
+    {
+      "id": "regional",
+      "label": "Regional"
+    }
+  ],
+  "categories": [
+    {
+      "id": "video-poker-99",
+      "label": "Video Poker ≥99%",
+      "criteria": "The operator publishes a 99%+ video poker payback claim, or a specific paytable whose RTP is 99.00% or higher."
+    },
+    {
+      "id": "blackjack-3-2",
+      "label": "3:2 Blackjack",
+      "criteria": "The operator publishes a 3:2 blackjack payout at the property."
+    },
+    {
+      "id": "craps-3-4-5",
+      "label": "3-4-5× Craps",
+      "criteria": "The operator publishes 3-4-5× or better free odds on craps."
+    },
+    {
+      "id": "roulette-single-zero",
+      "label": "Single-Zero Roulette",
+      "criteria": "The operator publishes a European / single-zero roulette wheel at the property."
+    },
+    {
+      "id": "ap-slots",
+      "label": "Persistent-State AP Slots",
+      "criteria": "A machine-level persistent-state or must-hit-by opportunity is confirmed by the operator or by direct field evidence."
+    }
+  ],
+  "tiers": [
+    {
+      "id": "good",
+      "label": "Good",
+      "criteria": "At least one verified playable option at the property."
+    },
+    {
+      "id": "better",
+      "label": "Better",
+      "criteria": "At least one verified advantage-play category: Video Poker ≥99%, 3:2 Blackjack, 3-4-5× Craps, or Single-Zero Roulette."
+    },
+    {
+      "id": "best",
+      "label": "Best",
+      "criteria": "At least two distinct advantage-play categories, or a verified video poker option with an operator-published RTP of 99.5% or higher."
+    }
+  ],
+  "category_notes": {
+    "ap-slots": "No property is claimed in v1. Persistent-state and must-hit-by slot conditions are machine-level and are not published on operator pages; this category stays empty until a specific, evidence-backed lead is added."
+  },
+  "lead_policy": "Unverified leads are kept in a separate array. They are never rendered as property cards and never inherit a verified date. This v1 build includes no unverified property leads.",
+  "leads": [],
+  "properties": [
+    {
+      "id": "bellagio-las-vegas",
+      "name": "Bellagio",
+      "region_id": "las-vegas-strip",
+      "city": "Las Vegas",
+      "state": "NV",
+      "official_url": "https://www.bellagio.com/",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Bellagio official fact sheet (MGM Resorts)",
+            "url": "https://newsroom.mgmresorts.com/download/Bellagio+Fact+Sheet+2026+-+Updated.pdf",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official fact sheet. Table minimum and rules are not published there.",
+          "evidence_url": "https://newsroom.mgmresorts.com/download/Bellagio+Fact+Sheet+2026+-+Updated.pdf"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official fact sheet. Table minimum and odds are not published there.",
+          "evidence_url": "https://newsroom.mgmresorts.com/download/Bellagio+Fact+Sheet+2026+-+Updated.pdf"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [
+            "roulette-single-zero"
+          ],
+          "rules": "European Roulette is listed on the official fact sheet. Table minimum is not published there.",
+          "evidence_url": "https://newsroom.mgmresorts.com/download/Bellagio+Fact+Sheet+2026+-+Updated.pdf"
+        },
+        {
+          "game": "Video Poker",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official fact sheet. Paytable and minimum are not published there.",
+          "evidence_url": "https://newsroom.mgmresorts.com/download/Bellagio+Fact+Sheet+2026+-+Updated.pdf"
+        }
+      ]
+    },
+    {
+      "id": "caesars-palace-las-vegas",
+      "name": "Caesars Palace",
+      "region_id": "las-vegas-strip",
+      "city": "Las Vegas",
+      "state": "NV",
+      "official_url": "https://www.caesars.com/caesars-palace/",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Caesars Palace official table-games page",
+            "url": "https://www.caesars.com/caesars-palace/casino/table-games",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official table-games page. Table minimum and payout are not published there.",
+          "evidence_url": "https://www.caesars.com/caesars-palace/casino/table-games"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [
+            "craps-3-4-5"
+          ],
+          "rules": "Craps is listed on the official table-games page; the page's craps description references 3-4-5× free odds.",
+          "evidence_url": "https://www.caesars.com/caesars-palace/casino/table-games"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official table-games page. Wheel type and minimum are not published there.",
+          "evidence_url": "https://www.caesars.com/caesars-palace/casino/table-games"
+        }
+      ]
+    },
+    {
+      "id": "golden-nugget-downtown",
+      "name": "Golden Nugget",
+      "region_id": "downtown",
+      "city": "Las Vegas",
+      "state": "NV",
+      "official_url": "https://www.goldennugget.com/las-vegas/",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Golden Nugget official table-games page",
+            "url": "https://www.goldennugget.com/las-vegas/casino/table-games",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": 5,
+          "max_bet_usd": null,
+          "categories": [
+            "blackjack-3-2"
+          ],
+          "rules": "The official page advertises 3:2 blackjack and a $5 table minimum.",
+          "evidence_url": "https://www.goldennugget.com/las-vegas/casino/table-games"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": 5,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official page advertises a $5 craps minimum. Free-odds level is not published there.",
+          "evidence_url": "https://www.goldennugget.com/las-vegas/casino/table-games"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": 5,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official page advertises a $5 roulette minimum. Wheel type is not published there.",
+          "evidence_url": "https://www.goldennugget.com/las-vegas/casino/table-games"
+        }
+      ]
+    },
+    {
+      "id": "circa-downtown",
+      "name": "Circa Resort & Casino",
+      "region_id": "downtown",
+      "city": "Las Vegas",
+      "state": "NV",
+      "official_url": "https://www.circalasvegas.com/",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Circa official casino page",
+            "url": "https://www.circalasvegas.com/casino/",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Table minimum and payout are not published there.",
+          "evidence_url": "https://www.circalasvegas.com/casino/"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Table minimum and odds are not published there.",
+          "evidence_url": "https://www.circalasvegas.com/casino/"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Wheel type and minimum are not published there.",
+          "evidence_url": "https://www.circalasvegas.com/casino/"
+        }
+      ]
+    },
+    {
+      "id": "red-rock-vegas-locals",
+      "name": "Red Rock Casino Resort & Spa",
+      "region_id": "vegas-locals",
+      "city": "Las Vegas",
+      "state": "NV",
+      "official_url": "https://redrockresort.com/",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Red Rock official blackjack page",
+            "url": "https://redrockresort.com/table-games/blackjack",
+            "checked": "2026-11-29"
+          },
+          {
+            "label": "Red Rock official craps page",
+            "url": "https://redrockresort.com/table-games/craps",
+            "checked": "2026-11-29"
+          },
+          {
+            "label": "Red Rock official roulette page",
+            "url": "https://redrockresort.com/table-games/roulette",
+            "checked": "2026-11-29"
+          },
+          {
+            "label": "Red Rock official video poker page",
+            "url": "https://redrockresort.com/play/video-poker/",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": 15,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official blackjack page lists a $15 minimum. Payout is not stated there.",
+          "evidence_url": "https://redrockresort.com/table-games/blackjack"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": 5,
+          "max_bet_usd": null,
+          "categories": [
+            "craps-3-4-5"
+          ],
+          "rules": "The official craps page lists a $5 minimum and 10× odds.",
+          "evidence_url": "https://redrockresort.com/table-games/craps"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": 5,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official roulette page lists a $5 minimum. Wheel type is not stated there.",
+          "evidence_url": "https://redrockresort.com/table-games/roulette"
+        },
+        {
+          "game": "Video Poker",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [
+            "video-poker-99"
+          ],
+          "rules": "The official video poker page publishes a '100% payback' claim. Machine minimum is not published there.",
+          "evidence_url": "https://redrockresort.com/play/video-poker/",
+          "rtp_pct": 100.0,
+          "rtp_basis": "operator-published payback claim"
+        }
+      ]
+    },
+    {
+      "id": "green-valley-ranch-vegas-locals",
+      "name": "Green Valley Ranch Resort Spa & Casino",
+      "region_id": "vegas-locals",
+      "city": "Henderson",
+      "state": "NV",
+      "official_url": "https://greenvalleyranch.com/",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Green Valley Ranch official blackjack page",
+            "url": "https://greenvalleyranch.com/play/blackjack/",
+            "checked": "2026-11-29"
+          },
+          {
+            "label": "Green Valley Ranch official craps page",
+            "url": "https://greenvalleyranch.com/play/craps/",
+            "checked": "2026-11-29"
+          },
+          {
+            "label": "Green Valley Ranch official roulette page",
+            "url": "https://greenvalleyranch.com/play/roulette/",
+            "checked": "2026-11-29"
+          },
+          {
+            "label": "Green Valley Ranch official high-limit page",
+            "url": "https://greenvalleyranch.com/play/high-limit-table-games/",
+            "checked": "2026-11-29"
+          },
+          {
+            "label": "Green Valley Ranch official video poker page",
+            "url": "https://greenvalleyranch.com/play/Video-Poker/",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": 15,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official blackjack page lists a $15 minimum. Payout is not stated there.",
+          "evidence_url": "https://greenvalleyranch.com/play/blackjack/"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": 10,
+          "max_bet_usd": null,
+          "categories": [
+            "craps-3-4-5"
+          ],
+          "rules": "The official craps page lists a $10 minimum and 10× odds.",
+          "evidence_url": "https://greenvalleyranch.com/play/craps/"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": 10,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official roulette page lists a $10 minimum. Wheel type is not stated there.",
+          "evidence_url": "https://greenvalleyranch.com/play/roulette/"
+        },
+        {
+          "game": "High-Limit Roulette",
+          "min_bet_usd": 100,
+          "max_bet_usd": null,
+          "categories": [
+            "roulette-single-zero"
+          ],
+          "rules": "The official high-limit page lists a single-zero wheel in The Room and a $100 minimum.",
+          "evidence_url": "https://greenvalleyranch.com/play/high-limit-table-games/"
+        },
+        {
+          "game": "Video Poker",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [
+            "video-poker-99"
+          ],
+          "rules": "The official video poker page publishes a '100% payback' claim. Machine minimum is not published there.",
+          "evidence_url": "https://greenvalleyranch.com/play/Video-Poker/",
+          "rtp_pct": 100.0,
+          "rtp_basis": "operator-published payback claim"
+        }
+      ]
+    },
+    {
+      "id": "peppermill-reno-regional",
+      "name": "Peppermill Resort Spa Casino",
+      "region_id": "regional",
+      "city": "Reno",
+      "state": "NV",
+      "official_url": "https://www.peppermillreno.com/",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Peppermill official casino page",
+            "url": "https://www.peppermillreno.com/casino",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Table minimum and payout are not published there.",
+          "evidence_url": "https://www.peppermillreno.com/casino"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Table minimum and odds are not published there.",
+          "evidence_url": "https://www.peppermillreno.com/casino"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Wheel type and minimum are not published there.",
+          "evidence_url": "https://www.peppermillreno.com/casino"
+        },
+        {
+          "game": "Video Poker",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Paytable and minimum are not published there.",
+          "evidence_url": "https://www.peppermillreno.com/casino"
+        }
+      ]
+    },
+    {
+      "id": "atlantis-reno-regional",
+      "name": "Atlantis Casino Resort Spa",
+      "region_id": "regional",
+      "city": "Reno",
+      "state": "NV",
+      "official_url": "https://www.atlantiscasino.com/",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Atlantis official casino page",
+            "url": "https://www.atlantiscasino.com/casino",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Table minimum and payout are not published there.",
+          "evidence_url": "https://www.atlantiscasino.com/casino"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Table minimum and odds are not published there.",
+          "evidence_url": "https://www.atlantiscasino.com/casino"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Wheel type and minimum are not published there.",
+          "evidence_url": "https://www.atlantiscasino.com/casino"
+        },
+        {
+          "game": "Video Poker",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official casino page. Paytable and minimum are not published there.",
+          "evidence_url": "https://www.atlantiscasino.com/casino"
+        }
+      ]
+    },
+    {
+      "id": "ncl-casinos-at-sea-cruise",
+      "name": "Norwegian Cruise Line — Casinos At Sea",
+      "region_id": "cruise-ships",
+      "city": "At sea",
+      "state": "",
+      "official_url": "https://www.ncl.com/onboard/casino",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "NCL official Casinos At Sea page",
+            "url": "https://www.ncl.com/onboard/casino",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": 5,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official page states table-game minimums from $5 to $5,000. Ship-level table rules vary.",
+          "evidence_url": "https://www.ncl.com/onboard/casino"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": 5,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official page states table-game minimums from $5 to $5,000. Ship-level odds vary.",
+          "evidence_url": "https://www.ncl.com/onboard/casino"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": 5,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "The official page states table-game minimums from $5 to $5,000. Ship-level wheel type varies.",
+          "evidence_url": "https://www.ncl.com/onboard/casino"
+        },
+        {
+          "game": "Video Poker",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Video poker is listed among the slot offerings. Machine minimum is not published there.",
+          "evidence_url": "https://www.ncl.com/onboard/casino"
+        }
+      ]
+    },
+    {
+      "id": "royal-caribbean-cruise",
+      "name": "Royal Caribbean — Cruise Casinos",
+      "region_id": "cruise-ships",
+      "city": "At sea",
+      "state": "",
+      "official_url": "https://www.royalcaribbean.com/experience/cruise-casinos",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Royal Caribbean official cruise-casinos page",
+            "url": "https://www.royalcaribbean.com/experience/cruise-casinos",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official cruise-casinos page. Table minimum and payout vary by ship and are not published there.",
+          "evidence_url": "https://www.royalcaribbean.com/experience/cruise-casinos"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official cruise-casinos page. Table minimum and odds vary by ship and are not published there.",
+          "evidence_url": "https://www.royalcaribbean.com/experience/cruise-casinos"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official cruise-casinos page. Wheel type and minimum vary by ship and are not published there.",
+          "evidence_url": "https://www.royalcaribbean.com/experience/cruise-casinos"
+        }
+      ]
+    },
+    {
+      "id": "carnival-cruise",
+      "name": "Carnival Cruise Line — Casinos",
+      "region_id": "cruise-ships",
+      "city": "At sea",
+      "state": "",
+      "official_url": "https://www.carnival.com/onboard/casino",
+      "verification": {
+        "status": "source_checked",
+        "last_verified": "2026-11-29",
+        "method": "Official operator page reviewed; not a floor inspection.",
+        "evidence": [
+          {
+            "label": "Carnival official onboard casino page",
+            "url": "https://www.carnival.com/onboard/casino",
+            "checked": "2026-11-29"
+          }
+        ]
+      },
+      "options": [
+        {
+          "game": "Blackjack",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official onboard casino page. Table minimum and payout vary by ship and are not published there.",
+          "evidence_url": "https://www.carnival.com/onboard/casino"
+        },
+        {
+          "game": "Craps",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official onboard casino page. Table minimum and odds vary by ship and are not published there.",
+          "evidence_url": "https://www.carnival.com/onboard/casino"
+        },
+        {
+          "game": "Roulette",
+          "min_bet_usd": null,
+          "max_bet_usd": null,
+          "categories": [],
+          "rules": "Listed on the official onboard casino page. Wheel type and minimum vary by ship and are not published there.",
+          "evidence_url": "https://www.carnival.com/onboard/casino"
+        }
+      ]
+    }
+  ]
+}

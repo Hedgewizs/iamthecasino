@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casino Advantage Play Directory — I Am The Casino</title>
+<meta name="description" content="An original, source-checked directory of casino advantage-play conditions. Filter by region, game, and maximum acceptable minimum bet. No commercial directory scrape.">
+<link rel="canonical" href="https://iamthecasino.com/directory/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://iamthecasino.com/directory/">
+<meta property="og:title" content="Casino Advantage Play Directory — I Am The Casino">
+<meta property="og:description" content="Source-checked casino advantage-play conditions. Filter by region, game, and maximum acceptable minimum bet. Report floor changes as a local JSON file — no implied submission.">
+<meta property="og:image" content="https://iamthecasino.com/assets/logo-1200.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Casino Advantage Play Directory — I Am The Casino">
+<meta name="twitter:description" content="Source-checked casino advantage-play conditions. Filter by region, game, and maximum acceptable minimum bet.">
+<meta name="twitter:image" content="https://iamthecasino.com/assets/logo-1200.webp">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5b942" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230b1120%22/><text x=%2250%22 y=%2276%22 font-size=%2266%22 text-anchor=%22middle%22 fill=%22%23f5b342%22>&#9824;</text></svg>">
+<link rel="stylesheet" href="/directory/assets/directory.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Casino Advantage Play Directory",
+  "url": "https://iamthecasino.com/directory/",
+  "description": "An original, source-checked directory of casino advantage-play conditions with region, game, and maximum minimum-bet filters.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "I Am The Casino",
+    "url": "https://iamthecasino.com/"
+  }
+}
+</script>
+<script src="/directory/assets/config.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to directory</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.webp" alt="" width="38" height="38">
+      <span>I Am The Casino</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/articles/">Articles</a>
+      <a href="/articles/casino/advantage-plays.html">Casino Advantage Plays</a>
+      <a href="/directory/" aria-current="page">Directory</a>
+      <a href="https://iamthecasinocombethehouse.substack.com/" target="_blank" rel="noopener">The Letter</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <p class="eyebrow">Directory v1 · source-checked, not scraped</p>
+    <h1 id="page-title">Casino Advantage Play Directory</h1>
+    <p>Find playable conditions by <strong>region</strong>, <strong>game</strong>, and the <strong>maximum table minimum you will accept</strong>. Every card below is tied to an official operator page and a source-check date. Nothing here is a field inspection, and unknown values stay unknown.</p>
+    <p class="notice"><strong>Read this first:</strong> “Source-checked” means an official operator page was reviewed on the date shown. It does not mean the floor was inspected. Table minimums, rules, and machine availability change without notice. Confirm on-site before you play.</p>
+  </section>
+
+  <section class="controls" aria-labelledby="filters-heading">
+    <h2 id="filters-heading" class="sr-only">Filter the directory</h2>
+    <form id="filters" role="search" aria-label="Directory filters">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="search">Search</label>
+          <input id="search" name="search" type="search" placeholder="Casino, city, or game" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="region-filter">Region</label>
+          <select id="region-filter" name="region">
+            <option value="">All five regions</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="category-filter">Game / category</label>
+          <select id="category-filter" name="category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="max-min-bet">Max acceptable minimum bet (USD)</label>
+          <input id="max-min-bet" name="max_min_bet" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 25">
+          <span class="hint">Properties with an unknown minimum are excluded when this filter is active.</span>
+        </div>
+      </div>
+      <div class="controls-actions">
+        <button class="btn ghost" type="button" id="clear-filters">Clear filters</button>
+        <button class="btn" type="button" id="open-report">Report a floor change</button>
+        <p class="result-count" id="result-count" role="status" aria-live="polite">Loading directory…</p>
+      </div>
+    </form>
+  </section>
+
+  <details class="tier-explainer">
+    <summary>How Good / Better / Best is decided</summary>
+    <div class="tier-grid" id="tier-grid">
+      <div class="tier-card tier-good">
+        <h3>Good</h3>
+        <p>At least one verified playable option at the property.</p>
+      </div>
+      <div class="tier-card tier-better">
+        <h3>Better</h3>
+        <p>At least one verified advantage-play category: Video Poker ≥99%, 3:2 Blackjack, 3-4-5× Craps, or Single-Zero Roulette.</p>
+      </div>
+      <div class="tier-card tier-best">
+        <h3>Best</h3>
+        <p>At least two distinct advantage-play categories, or an operator-published Video Poker payback of 99.5% or higher.</p>
+      </div>
+    </div>
+    <p class="hint" style="margin:12px 0 0;color:var(--muted);font-size:.84rem">Tiers describe published conditions only. They are not a promise of profit, a rating of the property, or a substitute for checking the floor.</p>
+  </details>
+
+  <div id="empty-state" class="empty" role="status" hidden>
+    <h2>No properties match these filters</h2>
+    <p id="empty-copy">Try a different region or category, raise the maximum minimum bet, or clear the filters.</p>
+    <p class="filter-summary" id="empty-filters"></p>
+    <button class="btn primary" type="button" id="empty-clear">Clear filters</button>
+  </div>
+
+  <section id="results" aria-labelledby="results-heading">
+    <h2 id="results-heading" class="sr-only">Directory results</h2>
+    <div class="grid" id="casino-grid"></div>
+  </section>
+
+  <section class="leads" aria-labelledby="leads-title">
+    <h2 id="leads-title">Unverified leads</h2>
+    <p id="leads-copy">This v1 build contains no unverified property leads. If a lead is added later, it will be stored separately from verified cards and will never inherit a verified date.</p>
+  </section>
+
+  <section class="data-notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">Data notes</h2>
+    <p><strong>Verified</strong> means an official operator page was reviewed on the date shown. <strong>Unknown</strong> means the operator did not publish the value; it is not a guess. <strong>Stale</strong> means the source check is older than 180 days and should be repeated.</p>
+    <ul>
+      <li>Currency is USD. The maximum-minimum-bet filter excludes any property whose minimum is unknown.</li>
+      <li>Categories are only applied when the operator page supports them. A missing category means “not published,” not “not available.”</li>
+      <li>No commercial directory data was copied. The schema and records are original, and the evidence links are official operator pages.</li>
+      <li>This page does not load ads, analytics, or third-party scripts.</li>
+    </ul>
+    <div class="actions">
+      <button class="btn small" type="button" id="download-directory">Download directory JSON</button>
+      <button class="btn small ghost" type="button" id="open-report-2">Report a floor change</button>
+    </div>
+  </section>
+
+  <section class="leads" aria-labelledby="community-title">
+    <h2 id="community-title">Existing community path</h2>
+    <p>Regional and cruise play notes are covered in the existing I Am The Casino letter on Substack. This directory does not create a new group or promise to send you anything. <a href="https://iamthecasinocombethehouse.substack.com/" target="_blank" rel="noopener">Read the existing letter</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>Disclaimer:</strong> Educational and informational content only. Casino games carry a house edge; no system removes it. Confirm current table rules, minimums, and machine availability on-site. If gambling is a problem, call 1-800-GAMBLER.</p>
+    <p class="links">
+      <a href="/">Home</a>
+      <a href="/articles/casino/advantage-plays.html">Casino Advantage Plays</a>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/contact.html">Contact</a>
+    </p>
+    <p>© 2026 I Am The Casino · Directory v1 · Local build, not published.</p>
+  </div>
+</footer>
+
+<dialog id="report-dialog" aria-labelledby="report-title" aria-describedby="report-desc">
+  <div class="dialog-head">
+    <div>
+      <h2 id="report-title">Report a floor change</h2>
+      <p id="report-desc">Build a local JSON report. Nothing is sent, uploaded, or submitted.</p>
+    </div>
+    <button class="btn small ghost" type="button" id="close-report" aria-label="Close report dialog">Close</button>
+  </div>
+  <div class="dialog-body">
+    <p class="dialog-note"><strong>No implied submission.</strong> This form has no endpoint by default. It creates a JSON file you can copy or download. No email, account, or personal data is collected. A backend can be plugged in later through <code>config.js</code>; until then, nothing leaves this page.</p>
+    <form id="report-form" novalidate>
+      <div class="dialog-grid">
+        <div class="field">
+          <label for="report-property">Property</label>
+          <select id="report-property" name="property" required>
+            <option value="">Select a property</option>
+          </select>
+          <span class="error" id="report-property-error" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="report-field">What changed?</label>
+          <select id="report-field" name="field" required>
+            <option value="">Select a field</option>
+            <option value="minimum_bet">Minimum bet</option>
+            <option value="game_availability">Game availability</option>
+            <option value="table_rules">Table rules</option>
+            <option value="last_verified">Last verified date</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="error" id="report-field-error" role="alert"></span>
+        </div>
+        <div class="field full" id="other-property-wrap" hidden>
+          <label for="report-other-property">Property name (if not listed)</label>
+          <input id="report-other-property" name="other_property" type="text" autocomplete="off" placeholder="Casino name and city">
+          <span class="error" id="report-other-property-error" role="alert"></span>
+        </div>
+        <div class="field full">
+          <label for="report-observed">What did you observe?</label>
+          <textarea id="report-observed" name="observed" required minlength="3" placeholder="Example: The $10 craps table now has a $15 minimum."></textarea>
+          <span class="error" id="report-observed-error" role="alert"></span>
+        </div>
+        <div class="field full">
+          <label for="report-evidence">Evidence URL (optional)</label>
+          <input id="report-evidence" name="evidence_url" type="url" inputmode="url" placeholder="https://…">
+          <span class="hint">A public operator page, photo, or notice. Leave blank if you have none.</span>
+          <span class="error" id="report-evidence-error" role="alert"></span>
+        </div>
+        <div class="field full">
+          <label for="report-notes">Notes (optional)</label>
+          <textarea id="report-notes" name="notes" placeholder="Date, time, table number, or anything else that helps verify the report."></textarea>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn primary" type="submit">Generate local report</button>
+        <button class="btn" type="button" id="copy-report" disabled>Copy JSON</button>
+        <button class="btn" type="button" id="download-report" disabled>Download JSON</button>
+        <button class="btn ghost" type="button" id="send-report" hidden>Send to configured backend</button>
+      </div>
+      <p class="report-status" id="report-status" role="status" aria-live="polite"></p>
+      <pre id="report-preview" tabindex="-1" hidden></pre>
+    </form>
+  </div>
+</dialog>
+
+<script src="/directory/assets/directory.js"></script>
+</body>
+</html>
