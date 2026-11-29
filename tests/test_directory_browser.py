@@ -360,6 +360,60 @@ class DirectoryBrowserTests(unittest.TestCase):
         clip = self.page.evaluate("() => navigator.clipboard.readText()")
         self.assertEqual(json.loads(clip)["report_schema"], "casino-directory-report/1.0")
 
+    def test_mailto_fallback_opens_mail_app_and_never_posts(self):
+        """The email fallback is a manual mailto: link with safe encoding."""
+        posts = []
+        self.page.on("request", lambda req: posts.append(req.url) if req.method == "POST" else None)
+
+        self.page.click("#open-report")
+        # The email fallback validates fields before building a mailto: link.
+        self.page.click("#email-report")
+        self.assertTrue(self.page.locator("#report-property-error").is_visible())
+        self.assertIsNone(self.page.locator("#email-report").get_attribute("data-mailto"))
+
+        self.page.select_option("#report-property", "bellagio-las-vegas")
+        self.page.select_option("#report-field", "minimum_bet")
+        self.page.fill("#report-observed", "The craps minimum moved to $15.")
+        self.page.fill("#report-evidence", "https://example.com/notice?utm=1&x=2")
+        self.page.click("#report-form button[type=submit]")
+        self.page.wait_for_selector("#report-preview:not([hidden])")
+
+        # The report stays local and unsubmitted before the email action.
+        report = json.loads(self.page.locator("#report-preview").inner_text())
+        self.assertFalse(report["submitted"])
+        self.assertIsNone(report["backend"])
+        self.assertTrue(self.page.locator("#email-report").is_visible())
+        self.assertFalse(self.page.locator("#email-report").is_disabled())
+
+        self.page.click("#email-report")
+        self.page.wait_for_function(
+            "() => document.getElementById('email-report').getAttribute('data-mailto')"
+        )
+        mailto = self.page.locator("#email-report").get_attribute("data-mailto")
+        self.assertTrue(mailto.startswith("mailto:contact@iamthecasino.com?"))
+
+        # Standard percent-encoding: spaces are %20, not '+', and line breaks are %0A.
+        self.assertIn("subject=Casino%20directory%20report", mailto)
+        self.assertIn("%0A", mailto)
+        self.assertNotIn("+", mailto.split("?", 1)[1])
+
+        from urllib.parse import urlsplit, parse_qs
+        query = parse_qs(urlsplit(mailto).query)
+        subject = query["subject"][0]
+        body = query["body"][0]
+        self.assertIn("Casino directory report", subject)
+        self.assertIn("Bellagio", subject)
+        self.assertIn("The craps minimum moved to $15.", body)
+        self.assertIn("https://example.com/notice?utm=1&x=2", body)
+        self.assertIn("Submitted: false", body)
+        self.assertIn("\"submitted\": false", body)
+
+        # The click only opens a mail client; no HTTP request is made.
+        self.assertEqual(posts, [])
+        self.assertIn("Nothing is sent", self.page.locator("#report-status").inner_text())
+        # JSON export remains available and still unsubmitted.
+        self.assertFalse(self.page.locator("#download-report").is_disabled())
+
     def test_directory_json_download(self):
         with self.page.expect_download() as download_info:
             self.page.click("#download-directory")

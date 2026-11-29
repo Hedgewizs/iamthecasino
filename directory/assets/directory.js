@@ -43,6 +43,7 @@
     reportPreview: document.getElementById('report-preview'),
     copyReport: document.getElementById('copy-report'),
     downloadReport: document.getElementById('download-report'),
+    emailReport: document.getElementById('email-report'),
     sendReport: document.getElementById('send-report')
   };
 
@@ -430,6 +431,7 @@
     els.reportPreview.hidden = false;
     els.copyReport.disabled = false;
     els.downloadReport.disabled = false;
+    if (els.emailReport && cfg.reportEmail) els.emailReport.disabled = false;
     els.reportStatus.textContent = 'Local report generated. Nothing has been sent.';
     els.reportStatus.className = 'report-status ok';
     els.reportPreview.focus();
@@ -473,6 +475,45 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     els.reportStatus.textContent = 'Downloaded locally. Nothing has been sent.';
     els.reportStatus.className = 'report-status ok';
+  }
+
+  function buildMailto(report) {
+    var to = cfg.reportEmail || 'contact@iamthecasino.com';
+    var propertyName = report.property && report.property.name ? report.property.name : 'Unlisted property';
+    var subject = 'Casino directory report: ' + propertyName;
+    var lines = [
+      'Casino Advantage Play Directory \u2014 reader report',
+      '',
+      'Property: ' + propertyName,
+      'Field: ' + report.field,
+      'Observed: ' + report.observed,
+      'Evidence URL: ' + (report.evidence_url || 'none'),
+      'Notes: ' + (report.notes || 'none'),
+      'Generated: ' + report.generated_at,
+      'Submitted: false \u2014 this is a manual email fallback. Nothing was sent automatically.',
+      '',
+      'JSON:',
+      JSON.stringify(report, null, 2)
+    ];
+    var body = lines.join('\n');
+    return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+
+  function emailReport(event) {
+    if (event) event.preventDefault();
+    var report = validateReport();
+    if (!report) return;
+    state.lastReport = report;
+    els.reportPreview.textContent = JSON.stringify(report, null, 2);
+    els.reportPreview.hidden = false;
+    els.copyReport.disabled = false;
+    els.downloadReport.disabled = false;
+    if (els.emailReport) els.emailReport.disabled = false;
+    var url = buildMailto(report);
+    if (els.emailReport) els.emailReport.setAttribute('data-mailto', url);
+    els.reportStatus.textContent = 'Opening your email app with the report. Nothing is sent from this page.';
+    els.reportStatus.className = 'report-status ok';
+    window.location.href = url;
   }
 
   function sendReport() {
@@ -526,6 +567,7 @@
     els.reportForm.addEventListener('submit', generateReport);
     els.copyReport.addEventListener('click', copyReport);
     els.downloadReport.addEventListener('click', downloadReport);
+    if (els.emailReport) els.emailReport.addEventListener('click', emailReport);
     els.sendReport.addEventListener('click', sendReport);
     els.downloadDirectory.addEventListener('click', downloadDirectory);
 
@@ -552,6 +594,13 @@
 
     if (cfg.reportEndpoint) {
       els.sendReport.hidden = false;
+    }
+    if (els.emailReport) {
+      if (cfg.reportEmail) {
+        els.emailReport.disabled = false;
+      } else {
+        els.emailReport.hidden = true;
+      }
     }
   }
 

@@ -182,7 +182,7 @@
     <button class="btn small ghost" type="button" id="close-report" aria-label="Close report dialog">Close</button>
   </div>
   <div class="dialog-body">
-    <p class="dialog-note"><strong>No implied submission.</strong> This form has no endpoint by default. It creates a JSON file you can copy or download. No email, account, or personal data is collected. A backend can be plugged in later through <code>config.js</code>; until then, nothing leaves this page.</p>
+    <p class="dialog-note"><strong>No implied submission.</strong> This form has no endpoint by default. It creates a JSON file you can copy or download. No email, account, or personal data is collected. A backend can be plugged in later through <code>config.js</code>; until then, nothing leaves this page. The optional <strong>Email report</strong> button opens a pre-filled message in your own mail app — this page never sends it and never records a submission.</p>
     <form id="report-form" novalidate>
       <div class="dialog-grid">
         <div class="field">
@@ -229,6 +229,7 @@
         <button class="btn primary" type="submit">Generate local report</button>
         <button class="btn" type="button" id="copy-report" disabled>Copy JSON</button>
         <button class="btn" type="button" id="download-report" disabled>Download JSON</button>
+        <button class="btn" type="button" id="email-report" disabled>Email report</button>
         <button class="btn ghost" type="button" id="send-report" hidden>Send to configured backend</button>
       </div>
       <p class="report-status" id="report-status" role="status" aria-live="polite"></p>
