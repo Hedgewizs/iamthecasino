@@ -436,7 +436,28 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   p { color: #333 !important; }
 }
 
+/* Quick-filter pills */
+.qf-pill{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:.45rem .9rem;border-radius:999px;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:inherit}
+.qf-pill:hover{color:var(--gold);border-color:var(--gold)}
+.qf-pill.active{background:var(--gold);color:#1a1206;border-color:var(--gold);font-weight:600}
+.qf-pill:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Options as the House simulator */
+.sim{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin:1.2rem 0}
+.sim-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.1rem;margin-bottom:1.2rem}
+.sim-control label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.4rem;letter-spacing:.02em}
+.sim-control output{display:block;color:var(--gold);font-weight:700;font-size:1rem;margin-bottom:.35rem}
+.sim-control input[type=range]{width:100%;accent-color:var(--gold)}
+.sim-control input[type=number]{width:100%;background:#0f1729;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:.5rem .6rem;font-size:.95rem;font-family:inherit}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem}
+.sim-stat{background:#0f1729;border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem}
+.sim-stat span{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}
+.sim-stat strong{font-size:1.25rem;color:var(--gold)}
+.sim-verdict{margin:1rem 0 0;font-size:.92rem;line-height:1.55;color:var(--text)}
+.sim-note{font-size:.78rem;color:var(--muted);margin-top:.7rem;line-height:1.5}
+
 </style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230b1120%22/><text x=%2250%22 y=%2276%22 font-size=%2266%22 text-anchor=%22middle%22 fill=%22%23f5b942%22>&#9824;</text></svg>">
 </head>
 <body>
 <div class="wrap">
@@ -1071,6 +1092,15 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
       <div class="stat"><strong id="stat-locations">183</strong> Locations Worldwide</div>
     </div>
 
+    <div class="quick-filters" id="quick-filters" style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px">
+      <button type="button" class="qf-pill" data-rtp="99.5" data-region="" aria-pressed="false">⭐ Top AP Hotspots</button>
+      <button type="button" class="qf-pill" data-rtp="100" data-region="" aria-pressed="false">🏆 100%+ Games</button>
+      <button type="button" class="qf-pill" data-rtp="99" data-region="" aria-pressed="false">🎰 99%+ Directory</button>
+      <button type="button" class="qf-pill" data-rtp="" data-region="Las Vegas, NV" aria-pressed="false">🌆 Las Vegas</button>
+      <button type="button" class="qf-pill" data-rtp="" data-region="Reno, NV" aria-pressed="false">🏔️ Reno</button>
+      <button type="button" class="qf-pill qf-clear" data-rtp="" data-region="" aria-pressed="false">✕ Clear</button>
+    </div>
+
     <div class="filter-bar">
       <input type="text" id="casino-search" placeholder="Search casino name, city, or game...">
       <select id="region-filter">
@@ -1095,6 +1125,128 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
       <!-- populated by JS -->
     </div>
   </section>
+
+  <!-- OPTIONS AS THE HOUSE — THETA & PROBABILITY SIMULATOR -->
+  <section class="block" id="options-house">
+    <h2><span class="dot"></span>Options as the House: Theta &amp; Probability Simulator</h2>
+    <p class="section-sub">The casino never hopes to win the next spin — it sells a small edge thousands of times and lets the clock do the work. A short option at 16 delta is the same trade: you collect premium up front, roughly 84% of the time the strike expires worthless, and every day that passes decays a little more value into your account. Move the inputs and watch the edge.</p>
+
+    <div class="sim">
+      <div class="sim-controls">
+        <div class="sim-control">
+          <label for="opt-delta">Short Strike Delta</label>
+          <output id="opt-delta-out" for="opt-delta">16Δ</output>
+          <input type="range" id="opt-delta" min="5" max="50" step="1" value="16" aria-describedby="opt-delta-out">
+        </div>
+        <div class="sim-control">
+          <label for="opt-dte">Days to Expiration</label>
+          <output id="opt-dte-out" for="opt-dte">45 DTE</output>
+          <input type="range" id="opt-dte" min="7" max="90" step="1" value="45" aria-describedby="opt-dte-out">
+        </div>
+        <div class="sim-control">
+          <label for="opt-capital">Capital Committed</label>
+          <output id="opt-capital-out" for="opt-capital">$25,000</output>
+          <input type="number" id="opt-capital" min="1000" max="10000000" step="1000" value="25000" inputmode="numeric" aria-describedby="opt-capital-out">
+        </div>
+      </div>
+
+      <div class="sim-out">
+        <div class="sim-stat"><span>Probability of Profit</span><strong id="opt-pop">84%</strong></div>
+        <div class="sim-stat"><span>Theta Collected / Day</span><strong id="opt-theta">$35</strong></div>
+        <div class="sim-stat"><span>Total Theta by Expiry</span><strong id="opt-total">$1,575</strong></div>
+        <div class="sim-stat"><span>Edge on Capital</span><strong id="opt-edge">6.30%</strong></div>
+        <div class="sim-stat"><span>vs. Casino House Edge</span><strong id="opt-mult">2.8×</strong></div>
+      </div>
+
+      <p class="sim-verdict" id="opt-verdict">At 16Δ with 45 DTE, the clock pays you 6.30% of capital — 2.8× the casino's 2.25% midpoint edge per hand.</p>
+      <p class="sim-note">Illustrative model: theta is estimated at ~0.14% of capital per day for a 16-delta short strike and scales linearly with delta. Real theta comes from the option chain's Black-Scholes value — this is a sanity check on the philosophy, not a quote. Probability of profit is approximated as 1 − delta, which understates early assignment and gap risk on short strikes.</p>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var dEl = document.getElementById('opt-delta');
+    var tEl = document.getElementById('opt-dte');
+    var cEl = document.getElementById('opt-capital');
+    if (!dEl || !tEl || !cEl) return;
+    var dOut = document.getElementById('opt-delta-out');
+    var tOut = document.getElementById('opt-dte-out');
+    var cOut = document.getElementById('opt-capital-out');
+    var CASINO_MID = 2.25;
+
+    function money(n) {
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function update() {
+      var delta = Number(dEl.value) || 0;
+      var dte = Number(tEl.value) || 0;
+      var cap = Number(cEl.value) || 0;
+      var theta = cap * 0.0014 * (delta / 16);
+      var total = theta * dte;
+      var edge = cap > 0 ? (total / cap) * 100 : 0;
+      var pop = Math.max(0, 100 - delta);
+      var mult = edge / CASINO_MID;
+
+      dOut.textContent = delta + '\u0394';
+      tOut.textContent = dte + ' DTE';
+      cOut.textContent = money(cap);
+      document.getElementById('opt-pop').textContent = pop.toFixed(0) + '%';
+      document.getElementById('opt-theta').textContent = money(theta);
+      document.getElementById('opt-total').textContent = money(total);
+      document.getElementById('opt-edge').textContent = edge.toFixed(2) + '%';
+      document.getElementById('opt-mult').textContent = mult.toFixed(1) + '\u00D7';
+
+      document.getElementById('opt-verdict').textContent = edge >= 1.5
+        ? 'At ' + delta + '\u0394 with ' + dte + ' DTE, the clock pays you ' + edge.toFixed(2) + '% of capital \u2014 ' + mult.toFixed(1) + '\u00D7 the casino\u2019s ' + CASINO_MID + '% midpoint edge per hand. You are not betting on a spin; you are collecting rent on it.'
+        : 'Below the casino floor: at ' + delta + '\u0394 the theta harvest is ' + edge.toFixed(2) + '% \u2014 thinner than the 1.5% house edge a blackjack table already takes. Sell closer to the money or give the trade more time.';
+    }
+
+    [dEl, tEl, cEl].forEach(function (el) {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+    update();
+  })();
+  </script>
+
+  <!-- Quick-filter pills -->
+  <script>
+  (function () {
+    var pills = document.querySelectorAll('.qf-pill');
+    if (!pills.length) return;
+    var search = document.getElementById('casino-search');
+    var region = document.getElementById('region-filter');
+    var rtp = document.getElementById('rtp-filter');
+    var game = document.getElementById('game-filter');
+    if (!search || !region || !rtp || !game) return;
+
+    function fire(el, type) {
+      el.dispatchEvent(new Event(type, { bubbles: true }));
+    }
+
+    pills.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var isClear = btn.classList.contains('qf-clear');
+        search.value = '';
+        game.value = '';
+        region.value = btn.getAttribute('data-region') || '';
+        rtp.value = btn.getAttribute('data-rtp') || '';
+        fire(search, 'input');
+        fire(region, 'change');
+        fire(rtp, 'change');
+        fire(game, 'change');
+        pills.forEach(function (b) {
+          var on = (b === btn) && !isClear;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        var target = document.getElementById('casino-grid');
+        if (target && !isClear) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  })();
+  </script>
 
   <!-- THE DOCTRINE -->
   <section class="block" id="doctrine">
@@ -1290,6 +1442,9 @@ function setupFilters(allCasinos) {
   regionFilter.addEventListener('change', filterCasinos);
   rtpFilter.addEventListener('change', filterCasinos);
   gameFilter.addEventListener('change', filterCasinos);
+
+  // switchRegion() is defined at top level and calls filterCasinos() — expose it
+  window.filterCasinos = filterCasinos;
 }
 
 loadCasinoData();
