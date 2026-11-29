@@ -119,6 +119,23 @@ a.game-card:hover{transform:translateY(-4px);border-color:var(--gold);text-decor
 .game-card .go{color:var(--gold);font-weight:700;font-size:1.05rem;display:inline-flex;align-items:center;gap:6px}
 .game-card .go::after{content:"→";transition:transform .15s ease}
 a.game-card:hover .go::after{transform:translateX(4px)}
+
+/* simulators */
+.sim,.kelly,.comp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin:1.2rem 0}
+.sim-controls,.kelly-controls,.comp-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.1rem;margin-bottom:1.2rem}
+.sim-control label,.kelly-control label,.comp-control label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.4rem;letter-spacing:.02em}
+.sim-control output{display:block;color:var(--gold);font-weight:700;font-size:1rem;margin-bottom:.35rem}
+.sim-control input[type=range]{width:100%;accent-color:var(--gold)}
+.sim-control input[type=number],.kelly-control input,.comp-control select,.comp-control input{width:100%;background:#0f1729;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:.55rem .65rem;font-size:.95rem;font-family:inherit}
+.sim-out,.kelly-out,.comp-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem}
+.sim-stat,.kelly-stat,.comp-stat{background:#0f1729;border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem}
+.sim-stat span,.kelly-stat span,.comp-stat span{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}
+.sim-stat strong,.kelly-stat strong,.comp-stat strong{font-size:1.2rem;color:var(--gold)}
+.kelly-stat em{font-style:normal;font-size:.78rem;color:var(--muted);line-height:1.45;display:block;margin-top:.35rem}
+.sim-verdict,.kelly-verdict,.comp-verdict{margin:1rem 0 0;font-size:.92rem;line-height:1.55;color:var(--text)}
+.sim-note,.kelly-note,.comp-note{font-size:.78rem;color:var(--muted);margin-top:.7rem;line-height:1.5}
+.comp-cta{margin:.9rem 0 0;font-size:.92rem}
+.comp-cta a{color:var(--gold);font-weight:600;text-decoration:none}
 </style>
 </head>
 <body>
@@ -227,6 +244,339 @@ a.game-card:hover .go::after{transform:translateX(4px)}
     </div>
   </section>
 
+  <!-- 選擇權當莊家：Theta 與機率模擬器 -->
+  <section class="block" id="options-house">
+    <h2><span class="dot"></span>選擇權當莊家：Theta 與機率模擬器</h2>
+    <p class="section-sub">賭場從不祈禱下一次旋轉會贏——它把微小優勢賣上千次，讓時間替它工作。16 delta 的賣方選擇權就是同一筆交易：你先收權利金，約 84% 的時間履約價會歸零，每一天過去，時間價值就再滲一點進你的帳戶。移動輸入，看看優勢怎麼變。</p>
+
+    <div class="sim">
+      <div class="sim-controls">
+        <div class="sim-control">
+          <label for="opt-delta">賣方履約價 Delta</label>
+          <output id="opt-delta-out" for="opt-delta">16Δ</output>
+          <input type="range" id="opt-delta" min="5" max="35" step="1" value="16" aria-describedby="opt-delta-out">
+        </div>
+        <div class="sim-control">
+          <label for="opt-dte">到期天數</label>
+          <output id="opt-dte-out" for="opt-dte">45 DTE</output>
+          <input type="range" id="opt-dte" min="14" max="90" step="1" value="45" aria-describedby="opt-dte-out">
+        </div>
+        <div class="sim-control">
+          <label for="opt-capital">投入資本</label>
+          <output id="opt-capital-out" for="opt-capital">$25,000</output>
+          <input type="number" id="opt-capital" min="1000" max="10000000" step="1000" value="25000" inputmode="numeric" aria-describedby="opt-capital-out">
+        </div>
+        <div class="sim-control">
+          <label for="opt-iv">隱含波動率 (IV)</label>
+          <output id="opt-iv-out" for="opt-iv">18%</output>
+          <input type="range" id="opt-iv" min="10" max="60" step="1" value="18" aria-describedby="opt-iv-out">
+        </div>
+      </div>
+
+      <div class="sim-out">
+        <div class="sim-stat"><span>獲利機率</span><strong id="opt-pop">84%</strong></div>
+        <div class="sim-stat"><span>每日 Theta</span><strong id="opt-theta">+$9.50</strong></div>
+        <div class="sim-stat"><span>週期報酬 (50% DTE 出場)</span><strong id="opt-total">+$278</strong></div>
+        <div class="sim-stat"><span>資本優勢</span><strong id="opt-edge">1.11%</strong></div>
+        <div class="sim-stat"><span>年化 (簡單)</span><strong id="opt-annual">13.9%</strong></div>
+        <div class="sim-stat"><span>莊家倍數</span><strong id="opt-mult">0.5×</strong></div>
+        <div class="sim-stat"><span>IV 訊號</span><strong id="opt-ivr">賣出</strong></div>
+      </div>
+
+      <p class="sim-verdict" id="opt-verdict">在 16Δ、45 DTE 下，29 天的管理週期可回收資本的 1.11%——是賭場每手 2.25% 中位優勢的 0.5 倍，但一年可重複約 12 次。</p>
+      <p class="sim-note">示意模型：Theta 以 Black-Scholes 近似值估算，並按 50% 保證金配置縮放——16Δ、18% IV 時約為每日資本的 0.038%，隨隱含波動率線性放大，並隨 delta^0.75 與時間平方根縮放。週期報酬假設在約 65% DTE 時以 50% 獲利目標出場。真實 Theta 來自選擇權鏈的實際 Black-Scholes 值；這只是哲學的合理性檢查，不是報價。獲利機率以 1 − delta 近似，會低估跳空與提前履約風險。</p>
+
+      <div class="options-newsletter-cta" style="margin-top:1.5rem;padding:1.25rem;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0 14px 14px 0;background:var(--card)">
+        <h3 style="margin:0 0 .5rem;color:var(--gold);font-size:1.15rem">每週高 IVR 觀察清單 &amp; 莊家優勢選擇權操作手冊</h3>
+        <p style="margin:0 0 .75rem;color:var(--muted);font-size:.92rem">同一封電子報：每週高 IVR 觀察清單、莊家優勢選擇權操作手冊、一筆附數學的交易想法、一個賭場真相、一個賭場回饋郵輪優惠。</p>
+        <a href="https://options.iamthecasino.com/tw/#newsletter" style="color:var(--gold);font-weight:700;text-decoration:none">前往 OptionsWizard 閱讀每週電子報 →</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var dEl = document.getElementById('opt-delta');
+    var tEl = document.getElementById('opt-dte');
+    var cEl = document.getElementById('opt-capital');
+    var ivEl = document.getElementById('opt-iv');
+    if (!dEl || !tEl || !cEl || !ivEl) return;
+    var dOut = document.getElementById('opt-delta-out');
+    var tOut = document.getElementById('opt-dte-out');
+    var cOut = document.getElementById('opt-capital-out');
+    var ivOut = document.getElementById('opt-iv-out');
+    var CASINO_MID = 2.25;
+    var DTE_EXIT = 0.65;
+    var THETA_BASE = 0.00038;
+
+    function money(n) {
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function update() {
+      var delta = Math.min(35, Math.max(5, parseInt(dEl.value, 10) || 16));
+      var dte = Math.max(14, parseInt(tEl.value, 10) || 45);
+      var cap = parseFloat(cEl.value) || 0;
+      var iv = Math.min(60, Math.max(10, parseInt(ivEl.value, 10) || 18));
+      var pop = Math.max(0, 100 - delta);
+      var dailyTheta = cap * THETA_BASE * (iv / 18) * Math.pow(delta / 16, 0.75) * Math.pow(45 / dte, 0.5);
+      var managedDte = dte * DTE_EXIT;
+      var totalDecay = dailyTheta * managedDte;
+      var edge = cap > 0 ? (totalDecay / cap) * 100 : 0;
+      var annual = managedDte > 0 ? edge * (365 / managedDte) : 0;
+      var mult = edge / CASINO_MID;
+
+      dOut.textContent = delta + '\u0394';
+      tOut.textContent = dte + ' DTE';
+      cOut.textContent = money(cap);
+      ivOut.textContent = iv + '%';
+      document.getElementById('opt-pop').textContent = pop.toFixed(0) + '%';
+      document.getElementById('opt-theta').textContent = '+$' + dailyTheta.toFixed(2);
+      document.getElementById('opt-total').textContent = '+$' + money(totalDecay).slice(1) + ' (' + Math.round(managedDte) + 'd)';
+      document.getElementById('opt-edge').textContent = edge.toFixed(2) + '%';
+      document.getElementById('opt-annual').textContent = annual.toFixed(1) + '%';
+      document.getElementById('opt-mult').textContent = mult.toFixed(1) + '\u00D7';
+
+      var ivrEl = document.getElementById('opt-ivr');
+      if (ivrEl) {
+        ivrEl.textContent = iv >= 30 ? '強力賣出' : iv >= 22 ? '賣出' : iv >= 15 ? '中性' : '偏薄——跳過';
+        ivrEl.style.color = iv >= 22 ? 'var(--gold)' : 'var(--muted)';
+      }
+
+      document.getElementById('opt-verdict').textContent = cap <= 0
+        ? '輸入資本金額以查看這筆交易。'
+        : (edge >= CASINO_MID
+          ? '在 ' + delta + '\u0394、' + dte + ' DTE 下，' + Math.round(managedDte) + ' 天的管理週期可回收資本的 ' + edge.toFixed(2) + '%——是賭場每手 ' + CASINO_MID + '% 中位優勢的 ' + mult.toFixed(1) + ' 倍。你不是在下注一次旋轉，而是在向它收租。'
+          : '在 ' + delta + '\u0394、' + dte + ' DTE 下，' + Math.round(managedDte) + ' 天的管理週期可回收資本的 ' + edge.toFixed(2) + '%——是賭場每手 ' + CASINO_MID + '% 優勢的 ' + mult.toFixed(1) + ' 倍，但你只需要 ' + pop.toFixed(0) + '% 的時間判斷正確，而且有 ' + Math.round(managedDte) + ' 天可以判斷。這就是莊家的把戲，只是把輪盤換成時鐘。');
+    }
+
+    [dEl, tEl, cEl, ivEl].forEach(function (el) {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+    update();
+  })();
+  </script>
+
+  <!-- 凱利準則與破產風險 -->
+  <section class="block" id="kelly-engine">
+    <h2><span class="dot"></span>凱利準則與破產風險</h2>
+    <p class="section-sub">同一套注碼數學，可以操作二十一點算牌、正 EV 影片撲克機台，也可以管理選擇權部位。無法量化注碼的優勢，就是你會輸掉的優勢。凱利告訴你成長最優比例；風險曲線告訴你那個比例要付出多少回撤代價。</p>
+
+    <div class="kelly">
+      <div class="kelly-controls">
+        <div class="kelly-control">
+          <label for="kelly-bankroll">資金池 ($)</label>
+          <input type="number" id="kelly-bankroll" min="100" max="100000000" step="100" value="10000" inputmode="numeric">
+        </div>
+        <div class="kelly-control">
+          <label for="kelly-prob">勝率 (%)</label>
+          <input type="number" id="kelly-prob" min="1" max="99" step="0.5" value="51.5" inputmode="decimal">
+        </div>
+        <div class="kelly-control">
+          <label for="kelly-odds">賠付比 (b : 1)</label>
+          <input type="number" id="kelly-odds" min="0.1" max="100" step="0.1" value="1" inputmode="decimal">
+        </div>
+        <div class="kelly-control">
+          <label for="kelly-actual">你的實際下注 ($) &mdash; 選填</label>
+          <input type="number" id="kelly-actual" min="0" max="100000000" step="10" value="" placeholder="例如 540" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="kelly-out">
+        <div class="kelly-stat">
+          <span>完整凱利注碼</span>
+          <strong id="kelly-full">3.00% ($300)</strong>
+          <em>成長最優。同時也代表有 50% 機率在某個時點資金腰斬。</em>
+        </div>
+        <div class="kelly-stat kelly-half">
+          <span>半凱利注碼</span>
+          <strong id="kelly-half">1.50% ($150)</strong>
+          <em>取得約 75% 的成長率，腰斬風險只剩四分之一。</em>
+        </div>
+        <div class="kelly-stat">
+          <span>半凱利下資金腰斬機率</span>
+          <strong id="kelly-ror">12.5%</strong>
+          <em>曾回撤到資金池 50% 的機率，不是全損。</em>
+        </div>
+        <div class="kelly-stat" id="kelly-your-card">
+          <span>你的注碼</span>
+          <strong id="kelly-your">尚未輸入下注</strong>
+          <em>輸入實際注碼，查看你的凱利倍數與回撤風險。</em>
+        </div>
+      </div>
+
+      <p class="kelly-verdict" id="kelly-verdict">51.5% 勝率、甚至賠付下，注碼為資金池的 3.00%。半凱利把 $150 放上桌，並把資金腰斬機率從 50% 降到 12.5%。</p>
+      <p class="kelly-note">回撤機率採用標準分數凱利結果：P(達到資金池 α 比例) = α^(2/f − 1)，其中 f 是相對於完整凱利的比例。f = 1（完整凱利）時腰斬機率為 50%；f = 0.5（半凱利）時為 12.5%。全損未建模——以固定比例下注，資金只會漸近於零。教育性注碼數學，不是部位建議。</p>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var bEl = document.getElementById('kelly-bankroll');
+    var pEl = document.getElementById('kelly-prob');
+    var oEl = document.getElementById('kelly-odds');
+    var aEl = document.getElementById('kelly-actual');
+    if (!bEl || !pEl || !oEl) return;
+
+    function money(n) {
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function update() {
+      var bankroll = parseFloat(bEl.value) || 0;
+      var p = Math.min(0.99, Math.max(0.01, (parseFloat(pEl.value) || 0) / 100));
+      var b = Math.max(0.1, parseFloat(oEl.value) || 1);
+      var q = 1 - p;
+
+      var fullK = (b * p - q) / b;
+      var fullPct = Math.max(0, fullK) * 100;
+      var halfPct = fullPct / 2;
+      var fullStake = bankroll * (fullPct / 100);
+      var halfStake = bankroll * (halfPct / 100);
+
+      document.getElementById('kelly-full').textContent = fullPct.toFixed(2) + '% (' + money(fullStake) + ')';
+      document.getElementById('kelly-half').textContent = halfPct.toFixed(2) + '% (' + money(halfStake) + ')';
+
+      var rorEl = document.getElementById('kelly-ror');
+      var verdict = document.getElementById('kelly-verdict');
+
+      if (fullPct <= 0) {
+        rorEl.textContent = '100%';
+        rorEl.style.color = 'var(--red, #ef4444)';
+        verdict.textContent = '負或零優勢：' + (p * 100).toFixed(1) + '% 勝率在 ' + b + ':1 賠付下無法跨過損益兩平線。正確注碼是零。凱利說得很清楚——再怎麼調整注碼，也救不回一筆輸的賭注。';
+        var yourEl0 = document.getElementById('kelly-your');
+        var yourCard0 = document.getElementById('kelly-your-card');
+        if (yourEl0 && yourCard0) {
+          yourEl0.textContent = '沒有優勢——不下注';
+          yourEl0.style.color = 'var(--red, #ef4444)';
+          yourCard0.style.borderColor = 'var(--red, #ef4444)';
+        }
+        return;
+      }
+
+      var alpha = 0.5;
+      var f = 0.5;
+      var p50 = Math.pow(alpha, 2 / f - 1);
+      var pct = (p50 * 100);
+      rorEl.textContent = pct.toFixed(1) + '%';
+      rorEl.style.color = pct > 10 ? 'var(--gold, #f5b942)' : 'var(--green, #10b981)';
+
+      var breakeven = (1 / (1 + b)) * 100;
+      verdict.textContent = '在 ' + b + ':1 賠付下，' + (p * 100).toFixed(1) + '% 的優勢對應資金池的 ' + fullPct.toFixed(2) + '%（損益兩平為 ' + breakeven.toFixed(1) + '%）。半凱利把 ' + money(halfStake) + ' 放上桌，並把資金腰斬機率從 50% 降到 ' + pct.toFixed(1) + '%。';
+
+      var yourEl = document.getElementById('kelly-your');
+      var yourCard = document.getElementById('kelly-your-card');
+      var actual = aEl ? parseFloat(aEl.value) : 0;
+      if (yourEl && yourCard) {
+        if (!actual || actual <= 0 || fullStake <= 0) {
+          yourEl.textContent = '尚未輸入下注';
+          yourEl.style.color = '';
+          yourCard.style.borderColor = '';
+        } else {
+          var c = actual / fullStake;
+          var risk = Math.min(100, Math.pow(0.5, 2 / c - 1) * 100);
+          yourEl.textContent = c.toFixed(2) + '\u00D7 凱利 \u00B7 ' + risk.toFixed(1) + '% 腰斬機率';
+          yourEl.style.color = c > 1 ? 'var(--red, #ef4444)' : 'var(--green, #10b981)';
+          yourCard.style.borderColor = c > 1 ? 'var(--red, #ef4444)' : 'var(--green, #10b981)';
+        }
+      }
+    }
+
+    [bEl, pEl, oEl, aEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+    update();
+  })();
+  </script>
+
+  <!-- 贈禮調整後 EV -->
+  <section class="block" id="comp-ev-bridge">
+    <h2><span class="dot"></span>贈禮調整後 EV：郵輪招待真的付得起投注額嗎？</h2>
+    <p class="section-sub">第三條規則「玩還能賺」只有在贈禮價值高於理論損失時才成立。賭場以假設 2–4% 莊家優勢來定價贈禮。同樣的投注額，改玩 0.46% 的遊戲，同樣的贈禮就變成套利。自己算算看。</p>
+
+    <div class="comp">
+      <div class="comp-controls">
+        <div class="comp-control">
+          <label for="comp-game">遊戲</label>
+          <select id="comp-game">
+            <option value="0.46" selected>9/6 Jacks or Better — 0.46%</option>
+            <option value="0.50">3:2 二十一點，基本策略 — 0.50%</option>
+            <option value="0.37">骰寶 Pass + 3-4-5x Odds — 0.37%</option>
+            <option value="1.06">百家樂莊家 — 1.06%</option>
+            <option value="2.70">歐式輪盤 — 2.70%</option>
+            <option value="8.00">老虎機（典型）— 8.00%</option>
+          </select>
+        </div>
+        <div class="comp-control">
+          <label for="comp-coinin">目標投注額 ($)</label>
+          <input type="number" id="comp-coinin" min="0" step="1000" value="25000" inputmode="numeric">
+        </div>
+        <div class="comp-control">
+          <label for="comp-value">贈禮 / 郵輪零售價值 ($)</label>
+          <input type="number" id="comp-value" min="0" step="100" value="1800" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="comp-out">
+        <div class="comp-stat"><span>理論損失</span><strong id="comp-loss">-$115</strong></div>
+        <div class="comp-stat"><span>解鎖贈禮價值</span><strong id="comp-unlocked">$1,800</strong></div>
+        <div class="comp-stat"><span>淨套利</span><strong id="comp-net">+$1,685</strong></div>
+        <div class="comp-stat"><span>玩家有效優勢</span><strong id="comp-edge">+6.74%</strong></div>
+      </div>
+
+      <p class="comp-verdict" id="comp-verdict">9/6 Jacks or Better 下，賭場從你的 $25,000 投注額拿走約 $115。郵輪價值 $1,800。淨額：+$1,685，或投注額的 +6.74%——這是玩家當莊家的罕見座位。</p>
+      <p class="comp-note">理論損失 = 投注額 × 莊家優勢。賭場以假設 2–4% 優勢定價贈禮，所以在同樣投注額下改玩 0.46% 的遊戲，就是套利所在。此處忽略變異數、贈禮資格規則，以及分級門檻不保證達成——遊玩前請確認優惠條款。示意數學，不是財務建議。</p>
+      <p class="comp-cta"><a href="https://cruise.iamthecasino.com/" target="_blank" rel="noopener">找到一艘能自我回本的航程 → The Casino Cruiser</a></p>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var gEl = document.getElementById('comp-game');
+    var ciEl = document.getElementById('comp-coinin');
+    var cvEl = document.getElementById('comp-value');
+    if (!gEl || !ciEl || !cvEl) return;
+
+    function money(n) {
+      var neg = n < 0;
+      var s = Math.abs(Math.round(n)).toLocaleString('en-US');
+      return (neg ? '-$' : '$') + s;
+    }
+
+    function update() {
+      var edge = parseFloat(gEl.value) || 0;
+      var coinIn = parseFloat(ciEl.value) || 0;
+      var comp = parseFloat(cvEl.value) || 0;
+      var loss = coinIn * edge / 100;
+      var net = comp - loss;
+      var eff = coinIn > 0 ? (net / coinIn) * 100 : 0;
+
+      document.getElementById('comp-loss').textContent = money(-loss);
+      document.getElementById('comp-unlocked').textContent = money(comp);
+      var netEl = document.getElementById('comp-net');
+      netEl.textContent = (net >= 0 ? '+' : '-') + money(net).replace('-', '');
+      netEl.style.color = net >= 0 ? 'var(--green, #10b981)' : 'var(--red, #ef4444)';
+      var effEl = document.getElementById('comp-edge');
+      effEl.textContent = (eff >= 0 ? '+' : '') + eff.toFixed(2) + '%';
+      effEl.style.color = eff >= 0 ? 'var(--green, #10b981)' : 'var(--red, #ef4444)';
+
+      var v = document.getElementById('comp-verdict');
+      v.textContent = net >= 0
+        ? '賭場從你的 ' + money(coinIn) + ' 投注額拿走約 ' + money(loss) + '。贈禮價值 ' + money(comp) + '。淨額：+' + money(net) + '，或投注額的 +' + eff.toFixed(2) + '%——這是玩家當莊家的罕見座位。'
+        : '賭場從你的 ' + money(coinIn) + ' 投注額拿走約 ' + money(loss) + '，贈禮只有 ' + money(comp) + '。淨額：' + money(net) + '，或投注額的 ' + eff.toFixed(2) + '%。在這個優勢下，贈禮無法覆蓋損失——改玩更緊的遊戲，或爭取更大的優惠。';
+    }
+
+    [gEl, ciEl, cvEl].forEach(function (el) {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+    update();
+  })();
+  </script>
+
   <section class="block">
     <h2><span class="dot"></span>核心理念</h2>
     <p class="section-sub">三條規則，處處適用——骰寶桌上、選擇權市場、郵輪上。</p>
@@ -273,5 +623,6 @@ a.game-card:hover .go::after{transform:translateX(4px)}
   });
 })();
 </script>
+<script src="/assets/deep-link.js"></script>
 </body>
 </html>

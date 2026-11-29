@@ -1233,6 +1233,12 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
 
       <p class="sim-verdict" id="opt-verdict">At 16Δ with 45 DTE, a 29-day managed cycle returns 1.11% of capital — 0.5× the casino’s 2.25% midpoint edge per hand, but repeated roughly 12 times a year.</p>
       <p class="sim-note">Illustrative model: theta is estimated from a Black-Scholes approximation scaled to a 50% margin allocation — about 0.038% of capital per day at 16Δ and 18% IV, scaling linearly with implied volatility, with delta^0.75 and with the square root of time. Cycle return assumes a 50% profit-target exit at ~65% of DTE. Real theta comes from the option chain's actual Black-Scholes value; this is a sanity check on the philosophy, not a quote. Probability of profit is approximated as 1 − delta, which understates gap and early-assignment risk.</p>
+
+      <div class="options-newsletter-cta" style="margin-top:1.5rem;padding:1.25rem 1.5rem;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;background:var(--card)">
+        <h3 style="margin:0 0 .4rem;font-size:1.15rem;color:var(--gold)">Weekly High-IVR Watchlist &amp; House-Edge Options Playbook</h3>
+        <p style="margin:0 0 .75rem;color:var(--muted);font-size:.95rem">Get the weekly high-IVR watchlist and the house-edge playbook in the same letter — one options trade idea with the math, one casino truth, one comp-cruise deal.</p>
+        <a href="https://options.iamthecasino.com/#newsletter" style="color:var(--gold);font-weight:700;text-decoration:none">Read the weekly letter on OptionsWizard →</a>
+      </div>
     </div>
   </section>
 
@@ -1626,5 +1632,6 @@ function renderTierResult() {
 document.getElementById('tier-select').addEventListener('change', renderTierResult);
 renderTierResult();
 </script>
+<script src="/assets/deep-link.js"></script>
 </body>
 </html>
