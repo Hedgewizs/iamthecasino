@@ -360,6 +360,15 @@ class DirectoryBrowserTests(unittest.TestCase):
         clip = self.page.evaluate("() => navigator.clipboard.readText()")
         self.assertEqual(json.loads(clip)["report_schema"], "casino-directory-report/1.0")
 
+    def test_directory_json_download(self):
+        with self.page.expect_download() as download_info:
+            self.page.click("#download-directory")
+        download = download_info.value
+        self.assertEqual(download.suggested_filename, "casinos.json")
+        payload = json.loads(Path(download.path()).read_text(encoding="utf-8"))
+        self.assertEqual(payload["schema_version"], DATA["schema_version"])
+        self.assertEqual(len(payload["properties"]), len(DATA["properties"]))
+
     # -- offline ---------------------------------------------------------
     def test_offline_reload_uses_service_worker(self):
         self.page.wait_for_function(
