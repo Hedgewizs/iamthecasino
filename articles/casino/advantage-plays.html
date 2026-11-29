@@ -500,8 +500,8 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   <nav class="nav">
     <a class="brand" href="/"><img src="/assets/logo.webp" alt="I Am The Casino" style="height:44px;vertical-align:middle;border-radius:50%"></a>
     <div class="nav-links">
-      <a href="https://hedgewizs.github.io/optionswizard/" target="_blank">📈 Options</a>
-      <a href="https://hedgewizs.github.io/thecasinocruiser/" target="_blank">🚢 Cruise On the House</a>
+      <a href="https://options.iamthecasino.com/" target="_blank">📈 Options</a>
+      <a href="https://cruise.iamthecasino.com/" target="_blank">🚢 Cruise On the House</a>
       <a href="/articles/casino/advantage-plays.html" class="active">🎲 Casino Advantage Plays</a>
     </div>
     <div class="lang-switch"><a href="/">EN</a><a href="/tw/">中</a></div>
@@ -1151,7 +1151,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
       <h3>🚢 Comp Arbitrage Play</h3>
       <p>Turn Low-House-Edge Coin-In into Free Balcony Cruises</p>
       <p>A 99.54% Full-Pay Video Poker game or 98% progressive slot generates thousands of tier points at minimal theoretical loss. Learn how 5,000&ndash;10,000 tier points qualify for complimentary oceanview and balcony staterooms on Carnival, Royal Caribbean, and Princess.</p>
-      <a href="https://hedgewizs.github.io/thecasinocruiser/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Learn Cruise Churn Math &rarr;</a>
+      <a href="https://cruise.iamthecasino.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Learn Cruise Churn Math &rarr;</a>
     </div>
 
     <!-- Interactive Cruise Tier-Match & Free Cabin Finder Widget -->
@@ -1427,6 +1427,13 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
         rorEl.textContent = '100%';
         rorEl.style.color = 'var(--red, #ef4444)';
         verdict.textContent = 'Negative or zero edge: ' + (p * 100).toFixed(1) + '% win rate at ' + b + ':1 does not clear the break-even bar. The correct stake is zero. Kelly says it plainly — no amount of sizing fixes a losing bet.';
+        var yourEl0 = document.getElementById('kelly-your');
+        var yourCard0 = document.getElementById('kelly-your-card');
+        if (yourEl0 && yourCard0) {
+          yourEl0.textContent = 'No edge — no bet';
+          yourEl0.style.color = 'var(--red, #ef4444)';
+          yourCard0.style.borderColor = 'var(--red, #ef4444)';
+        }
         return;
       }
 
@@ -1506,7 +1513,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
 
       <p class="comp-verdict" id="comp-verdict">On 9/6 Jacks or Better the house takes about $115 of your $25,000 coin-in. The cruise is worth $1,800. Net: +$1,685, or +6.74% on coin-in — the rare seat where the player is the house.</p>
       <p class="comp-note">Theoretical loss = coin-in × house edge. Comps are priced by the casino against an assumed 2–4% edge, so playing a 0.46% game at the same coin-in is where the arbitrage lives. This ignores variance, comp eligibility rules, and the fact that tier thresholds are not guaranteed — verify the offer's terms before you play. Illustrative math, not financial advice.</p>
-      <p class="comp-cta"><a href="https://hedgewizs.github.io/thecasinocruiser/" target="_blank" rel="noopener">Find a sailing that pays for itself → The Casino Cruiser</a></p>
+      <p class="comp-cta"><a href="https://cruise.iamthecasino.com/" target="_blank" rel="noopener">Find a sailing that pays for itself → The Casino Cruiser</a></p>
     </div>
   </section>
 
@@ -1609,7 +1616,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   <div class="wrap">
     <div class="disclaimer"><strong>Disclaimer:</strong> Educational content only — not financial or gambling advice. Options trading involves substantial risk of loss. Casino games have a fixed house edge no system overcomes. Advantage play requires skill, discipline, and adequate bankroll. Play and trade responsibly, within your means.</div>
     <p class="footer-links"><a href="/privacy-policy.html">Privacy Policy</a> · <a href="/about.html">About</a> · <a href="/terms.html">Terms</a> · <a href="/articles/">Articles</a> · <a href="/contact.html">Contact</a></p>
-    <p>© 2026 I Am The Casino · <a href="https://hedgewizs.github.io/thecasinocruiser/">The Casino Cruiser</a></p>
+    <p>© 2026 I Am The Casino · <a href="https://cruise.iamthecasino.com/">The Casino Cruiser</a></p>
   </div>
 </footer>
 
@@ -1841,7 +1848,7 @@ function renderTierResult() {
       <strong>Arbitrage Strategy:</strong> ${data.strategy}
     </p>
     <div style="margin-top:1rem; text-align:right;">
-      <a href="https://hedgewizs.github.io/thecasinocruiser/" target="_blank" style="color:#10b981; font-size:0.85rem; font-weight:700; text-decoration:none;">
+      <a href="https://cruise.iamthecasino.com/" target="_blank" style="color:#10b981; font-size:0.85rem; font-weight:700; text-decoration:none;">
         View Detailed Matching Guide on The Casino Cruiser →
       </a>
     </div>
