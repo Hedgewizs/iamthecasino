@@ -15,12 +15,12 @@
 <meta property="og:url" content="https://iamthecasino.com/articles/casino/advantage-plays.html">
 <meta property="og:title" content="Casino Advantage Plays: The Complete Mathematical Hub">
 <meta property="og:description" content="19-row Jacks or Better taboo matrix, persistent-state slots, 2026 OBBBA $2,000 W-2G tax rules, and live 289-casino VPFree2 directory.">
-<meta property="og:image" content="https://iamthecasino.com/assets/logo.webp">
+<meta property="og:image" content="https://iamthecasino.com/assets/logo-1200.webp">
 <!-- Twitter Cards -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Casino Advantage Plays: The Complete Mathematical Hub">
 <meta name="twitter:description" content="19-row Jacks or Better taboo matrix, persistent-state slots, 2026 OBBBA $2,000 W-2G tax rules, and live 289-casino VPFree2 directory.">
-<meta name="twitter:image" content="https://iamthecasino.com/assets/logo.webp">
+<meta name="twitter:image" content="https://iamthecasino.com/assets/logo-1200.webp">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casino Advantage Plays — Complete Hub | I Am The Casino</title>
@@ -470,10 +470,27 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
 .kelly-verdict{margin:1rem 0 0;font-size:.92rem;line-height:1.55;color:var(--text)}
 .kelly-note{font-size:.78rem;color:var(--muted);margin-top:.7rem;line-height:1.5}
 
+/* Comp-adjusted EV calculator */
+.comp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin:1.2rem 0}
+.comp-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1.2rem}
+.comp-control label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.4rem}
+.comp-control select,.comp-control input{width:100%;background:#0f1729;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:.55rem .6rem;font-size:.92rem;font-family:inherit}
+.comp-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem}
+.comp-stat{background:#0f1729;border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem}
+.comp-stat span{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}
+.comp-stat strong{font-size:1.2rem;color:var(--gold)}
+.comp-verdict{margin:1rem 0 0;font-size:.92rem;line-height:1.55;color:var(--text)}
+.comp-note{font-size:.78rem;color:var(--muted);margin-top:.7rem;line-height:1.5}
+.comp-cta{margin:.9rem 0 0;font-size:.92rem}
+.comp-cta a{color:var(--gold);font-weight:600;text-decoration:none}
+.comp-cta a:hover{text-decoration:underline}
+
 /* PWA offline reminder */
 #pwa-banner{display:none;background:#1e293b;border-bottom:1px solid var(--gold);padding:.6rem 1rem;font-size:.85rem;text-align:center;color:#cbd5e1;line-height:1.5}
 #pwa-banner strong{color:var(--gold)}
 #pwa-banner button{background:none;border:none;color:var(--muted);font-size:1.05rem;cursor:pointer;margin-left:.6rem;padding:.2rem .4rem;line-height:1}
+#pwa-banner #pwa-install{background:var(--gold);color:#1a1206;border:none;border-radius:6px;padding:.35rem .8rem;font-size:.82rem;font-weight:700;cursor:pointer;margin-left:.6rem;font-family:inherit}
+#pwa-banner #pwa-install:hover{filter:brightness(1.08)}
 
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230b1120%22/><text x=%2250%22 y=%2276%22 font-size=%2266%22 text-anchor=%22middle%22 fill=%22%23f5b942%22>&#9824;</text></svg>">
@@ -501,20 +518,66 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
 
 <!-- Mobile PWA offline reminder -->
 <div id="pwa-banner" role="note">
-  📶 <strong>Headed into a casino?</strong> Add this AP Hub to your home screen — the whole directory and strategy matrix work with zero cell reception.
+  <span id="pwa-copy">📶 <strong>Headed into a casino?</strong> Add this AP Hub to your home screen — the whole directory and strategy matrix work with zero cell reception.</span>
+  <button type="button" id="pwa-install" style="display:none">Install offline app</button>
   <button type="button" id="pwa-dismiss" aria-label="Dismiss offline reminder">✕</button>
 </div>
 <script>
 (function () {
   var banner = document.getElementById('pwa-banner');
   var dismiss = document.getElementById('pwa-dismiss');
+  var installBtn = document.getElementById('pwa-install');
+  var copy = document.getElementById('pwa-copy');
   if (!banner || !dismiss) return;
-  var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var isAndroid = /Android/i.test(ua);
   var standalone = window.matchMedia('(display-mode: standalone)').matches ||
                    window.navigator.standalone === true;
   var dismissed = false;
   try { dismissed = sessionStorage.getItem('pwa-banner-dismissed') === '1'; } catch (e) {}
-  if (isMobile && !standalone && !dismissed) banner.style.display = 'block';
+
+  var deferredPrompt = null;
+
+  function show() {
+    if (!standalone && !dismissed) banner.style.display = 'block';
+  }
+
+  // Android / Chromium: real one-tap install
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) {
+      installBtn.style.display = 'inline-block';
+      copy.innerHTML = '📶 <strong>Headed into a casino?</strong> Install the offline app — the whole directory and strategy matrix work with zero cell reception.';
+    }
+    show();
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+        banner.style.display = 'none';
+      });
+    });
+  }
+
+  // iOS Safari: Share sheet instructions only
+  if (isIOS && !standalone) {
+    copy.innerHTML = '📶 <strong>Headed into a casino?</strong> Tap <strong>Share → Add to Home Screen</strong> to keep this AP Hub and strategy matrix offline with zero cell service.';
+    show();
+  }
+
+  // Android without a deferred prompt yet (or non-Chromium): generic hint
+  if (isAndroid && !deferredPrompt && !standalone) {
+    setTimeout(function () { if (!deferredPrompt) show(); }, 1500);
+  }
+
   dismiss.addEventListener('click', function () {
     banner.style.display = 'none';
     try { sessionStorage.setItem('pwa-banner-dismissed', '1'); } catch (e) {}
@@ -543,7 +606,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   <section class="block" id="table-games">
     <h2><span class="dot"></span>Table Games — Where Math Beats the House</h2>
     <div class="games-grid games-grid-2">
-      <a class="game-card" href="https://hedgewizs.github.io/blackjack-lab/">
+      <a class="game-card" href="https://blackjack.iamthecasino.com/">
         <div class="icon">♠️</div>
         <h3>Blackjack Lab</h3>
         <div class="meta">6 rule variants • 6 side bets • 4 counting systems</div>
@@ -555,7 +618,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
         </ul>
         <span class="go">Enter the Lab</span>
       </a>
-      <a class="game-card" href="https://hedgewizs.github.io/craps-lab/">
+      <a class="game-card" href="https://craps.iamthecasino.com/">
         <div class="icon">🎲</div>
         <h3>Craps Lab</h3>
         <div class="meta">100,000+ simulations per bet</div>
@@ -567,7 +630,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
         </ul>
         <span class="go">Enter the Lab</span>
       </a>
-      <a class="game-card" href="https://hedgewizs.github.io/baccarat-lab/">
+      <a class="game-card" href="https://baccarat.iamthecasino.com/">
         <div class="icon">🃏</div>
         <h3>Baccarat Lab</h3>
         <div class="meta">Full 8-deck simulator • All 5 scoreboards</div>
@@ -579,7 +642,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
         </ul>
         <span class="go">Enter the Lab</span>
       </a>
-      <a class="game-card" href="https://hedgewizs.github.io/roulette-lab/">
+      <a class="game-card" href="https://roulette.iamthecasino.com/">
         <div class="icon">🎡</div>
         <h3>Roulette Lab</h3>
         <div class="meta">European, American & Triple-Zero wheels</div>
@@ -1190,6 +1253,11 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
           <output id="opt-capital-out" for="opt-capital">$25,000</output>
           <input type="number" id="opt-capital" min="1000" max="10000000" step="1000" value="25000" inputmode="numeric" aria-describedby="opt-capital-out">
         </div>
+        <div class="sim-control">
+          <label for="opt-iv">Implied Volatility (IV)</label>
+          <output id="opt-iv-out" for="opt-iv">18%</output>
+          <input type="range" id="opt-iv" min="10" max="60" step="1" value="18" aria-describedby="opt-iv-out">
+        </div>
       </div>
 
       <div class="sim-out">
@@ -1199,10 +1267,11 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
         <div class="sim-stat"><span>Edge on Capital</span><strong id="opt-edge">1.11%</strong></div>
         <div class="sim-stat"><span>Annualized (Simple)</span><strong id="opt-annual">13.9%</strong></div>
         <div class="sim-stat"><span>House Multiple</span><strong id="opt-mult">0.5×</strong></div>
+        <div class="sim-stat"><span>IV Signal</span><strong id="opt-ivr">Sell</strong></div>
       </div>
 
       <p class="sim-verdict" id="opt-verdict">At 16Δ with 45 DTE, a 29-day managed cycle returns 1.11% of capital — 0.5× the casino’s 2.25% midpoint edge per hand, but repeated roughly 12 times a year.</p>
-      <p class="sim-note">Illustrative model: theta is estimated from a Black-Scholes approximation scaled to a 50% margin allocation — about 0.038% of capital per day at 16Δ, scaling with delta^0.75 and inversely with DTE^0.3. Cycle return assumes a 50% profit-target exit at ~65% of DTE. Real theta comes from the option chain’s actual Black-Scholes value; this is a sanity check on the philosophy, not a quote. Probability of profit is approximated as 1 − delta and understates gap and early-assignment risk.</p>
+      <p class="sim-note">Illustrative model: theta is estimated from a Black-Scholes approximation scaled to a 50% margin allocation — about 0.038% of capital per day at 16Δ and 18% IV, scaling linearly with implied volatility, with delta^0.75 and with the square root of time. Cycle return assumes a 50% profit-target exit at ~65% of DTE. Real theta comes from the option chain's actual Black-Scholes value; this is a sanity check on the philosophy, not a quote. Probability of profit is approximated as 1 − delta, which understates gap and early-assignment risk.</p>
     </div>
   </section>
 
@@ -1211,10 +1280,12 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
     var dEl = document.getElementById('opt-delta');
     var tEl = document.getElementById('opt-dte');
     var cEl = document.getElementById('opt-capital');
-    if (!dEl || !tEl || !cEl) return;
+    var ivEl = document.getElementById('opt-iv');
+    if (!dEl || !tEl || !cEl || !ivEl) return;
     var dOut = document.getElementById('opt-delta-out');
     var tOut = document.getElementById('opt-dte-out');
     var cOut = document.getElementById('opt-capital-out');
+    var ivOut = document.getElementById('opt-iv-out');
     var CASINO_MID = 2.25;
     var DTE_EXIT = 0.65;      // standard 50% profit target ~ 65% of DTE
     var THETA_BASE = 0.00038; // 0.038% of margin capital per day at 16 delta
@@ -1228,8 +1299,9 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
       var dte = Math.max(14, parseInt(tEl.value, 10) || 45);
       var cap = parseFloat(cEl.value) || 0;
 
+      var iv = Math.min(60, Math.max(10, parseInt(ivEl.value, 10) || 18));
       var pop = Math.max(0, 100 - delta);
-      var dailyTheta = cap * THETA_BASE * Math.pow(delta / 16, 0.75) * Math.pow(45 / dte, 0.3);
+      var dailyTheta = cap * THETA_BASE * (iv / 18) * Math.pow(delta / 16, 0.75) * Math.pow(45 / dte, 0.5);
       var managedDte = dte * DTE_EXIT;
       var totalDecay = dailyTheta * managedDte;
       var edge = cap > 0 ? (totalDecay / cap) * 100 : 0;
@@ -1239,12 +1311,19 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
       dOut.textContent = delta + '\u0394';
       tOut.textContent = dte + ' DTE';
       cOut.textContent = money(cap);
+      ivOut.textContent = iv + '%';
       document.getElementById('opt-pop').textContent = pop.toFixed(0) + '%';
       document.getElementById('opt-theta').textContent = '+$' + dailyTheta.toFixed(2);
       document.getElementById('opt-total').textContent = '+$' + money(totalDecay).slice(1) + ' (' + Math.round(managedDte) + 'd)';
       document.getElementById('opt-edge').textContent = edge.toFixed(2) + '%';
       document.getElementById('opt-annual').textContent = annual.toFixed(1) + '%';
       document.getElementById('opt-mult').textContent = mult.toFixed(1) + '\u00D7';
+
+      var ivrEl = document.getElementById('opt-ivr');
+      if (ivrEl) {
+        ivrEl.textContent = iv >= 30 ? 'Sell hard' : iv >= 22 ? 'Sell' : iv >= 15 ? 'Neutral' : 'Thin \u2014 skip';
+        ivrEl.style.color = iv >= 22 ? 'var(--gold)' : 'var(--muted)';
+      }
 
       document.getElementById('opt-verdict').textContent = cap <= 0
         ? 'Enter a capital amount to see the trade.'
@@ -1253,7 +1332,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
           : 'At ' + delta + '\u0394 with ' + dte + ' DTE, a ' + Math.round(managedDte) + '-day managed cycle returns ' + edge.toFixed(2) + '% of capital \u2014 ' + mult.toFixed(1) + '\u00D7 the casino\u2019s ' + CASINO_MID + '% per-hand edge, but you only need to be right ' + pop.toFixed(0) + '% of the time and you get ' + Math.round(managedDte) + ' days to be right. That is the house\u2019s own trick, run on the clock instead of the wheel.');
     }
 
-    [dEl, tEl, cEl].forEach(function (el) {
+    [dEl, tEl, cEl, ivEl].forEach(function (el) {
       el.addEventListener('input', update);
       el.addEventListener('change', update);
     });
@@ -1280,6 +1359,10 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
           <label for="kelly-odds">Payoff Ratio (b : 1)</label>
           <input type="number" id="kelly-odds" min="0.1" max="100" step="0.1" value="1" inputmode="decimal">
         </div>
+        <div class="kelly-control">
+          <label for="kelly-actual">Your Actual Bet ($) &mdash; optional</label>
+          <input type="number" id="kelly-actual" min="0" max="100000000" step="10" value="" placeholder="e.g. 540" inputmode="numeric">
+        </div>
       </div>
 
       <div class="kelly-out">
@@ -1298,6 +1381,11 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
           <strong id="kelly-ror">12.5%</strong>
           <em>Probability of ever drawing down to 50% of bankroll, not total ruin.</em>
         </div>
+        <div class="kelly-stat" id="kelly-your-card">
+          <span>Your Sizing</span>
+          <strong id="kelly-your">No bet entered</strong>
+          <em>Enter your actual stake to see your Kelly multiple and drawdown risk.</em>
+        </div>
       </div>
 
       <p class="kelly-verdict" id="kelly-verdict">A 51.5% edge at even money sizes to 3.00% of bankroll. Half Kelly puts $150 on the table and cuts the chance of ever halving the bankroll from 50% to 12.5%.</p>
@@ -1310,6 +1398,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
     var bEl = document.getElementById('kelly-bankroll');
     var pEl = document.getElementById('kelly-prob');
     var oEl = document.getElementById('kelly-odds');
+    var aEl = document.getElementById('kelly-actual');
     if (!bEl || !pEl || !oEl) return;
 
     function money(n) {
@@ -1351,9 +1440,113 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
 
       var breakeven = (1 / (1 + b)) * 100;
       verdict.textContent = 'A ' + (p * 100).toFixed(1) + '% edge at ' + b + ':1 sizes to ' + fullPct.toFixed(2) + '% of bankroll (break-even is ' + breakeven.toFixed(1) + '%). Half Kelly puts ' + money(halfStake) + ' on the table and cuts the chance of ever halving the bankroll from 50% to ' + pct.toFixed(1) + '%.';
+
+      // Your actual bet vs full Kelly
+      var yourEl = document.getElementById('kelly-your');
+      var yourCard = document.getElementById('kelly-your-card');
+      var actual = aEl ? parseFloat(aEl.value) : 0;
+      if (yourEl && yourCard) {
+        if (!actual || actual <= 0 || fullStake <= 0) {
+          yourEl.textContent = 'No bet entered';
+          yourEl.style.color = '';
+          yourCard.style.borderColor = '';
+        } else {
+          var c = actual / fullStake;                  // fraction of full Kelly
+          var risk = Math.min(100, Math.pow(0.5, 2 / c - 1) * 100);   // P(ever halve bankroll), capped at certainty
+          yourEl.textContent = c.toFixed(2) + '\u00D7 Kelly \u00B7 ' + risk.toFixed(1) + '% P(halve)';
+          yourEl.style.color = c > 1 ? 'var(--red, #ef4444)' : 'var(--green, #10b981)';
+          yourCard.style.borderColor = c > 1 ? 'var(--red, #ef4444)' : 'var(--green, #10b981)';
+        }
+      }
     }
 
-    [bEl, pEl, oEl].forEach(function (el) {
+    [bEl, pEl, oEl, aEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+    update();
+  })();
+  </script>
+
+  <!-- COMP-ADJUSTED EV CALCULATOR -->
+  <section class="block" id="comp-ev-bridge">
+    <h2><span class="dot"></span>Comp-Adjusted EV: Does the Cruise Pay for the Coin-In?</h2>
+    <p class="section-sub">Rule #3 is "get paid to play" — and it only works when the comp is worth more than the theoretical loss. Casinos price comps against an assumed 2–4% house edge. Play a 0.46% game at the same coin-in and the same comp becomes an arbitrage. Run your own numbers.</p>
+
+    <div class="comp">
+      <div class="comp-controls">
+        <div class="comp-control">
+          <label for="comp-game">Game</label>
+          <select id="comp-game">
+            <option value="0.46" selected>9/6 Jacks or Better — 0.46%</option>
+            <option value="0.50">3:2 Blackjack, basic strategy — 0.50%</option>
+            <option value="0.37">Craps Pass + 3-4-5x Odds — 0.37%</option>
+            <option value="1.06">Baccarat Banker — 1.06%</option>
+            <option value="2.70">Roulette, European — 2.70%</option>
+            <option value="8.00">Slots (typical) — 8.00%</option>
+          </select>
+        </div>
+        <div class="comp-control">
+          <label for="comp-coinin">Target Coin-In ($)</label>
+          <input type="number" id="comp-coinin" min="0" step="1000" value="25000" inputmode="numeric">
+        </div>
+        <div class="comp-control">
+          <label for="comp-value">Comp / Cruise Retail Value ($)</label>
+          <input type="number" id="comp-value" min="0" step="100" value="1800" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="comp-out">
+        <div class="comp-stat"><span>Theoretical Loss</span><strong id="comp-loss">-$115</strong></div>
+        <div class="comp-stat"><span>Comp Value Unlocked</span><strong id="comp-unlocked">$1,800</strong></div>
+        <div class="comp-stat"><span>Net Arbitrage</span><strong id="comp-net">+$1,685</strong></div>
+        <div class="comp-stat"><span>Effective Player Edge</span><strong id="comp-edge">+6.74%</strong></div>
+      </div>
+
+      <p class="comp-verdict" id="comp-verdict">On 9/6 Jacks or Better the house takes about $115 of your $25,000 coin-in. The cruise is worth $1,800. Net: +$1,685, or +6.74% on coin-in — the rare seat where the player is the house.</p>
+      <p class="comp-note">Theoretical loss = coin-in × house edge. Comps are priced by the casino against an assumed 2–4% edge, so playing a 0.46% game at the same coin-in is where the arbitrage lives. This ignores variance, comp eligibility rules, and the fact that tier thresholds are not guaranteed — verify the offer's terms before you play. Illustrative math, not financial advice.</p>
+      <p class="comp-cta"><a href="https://hedgewizs.github.io/thecasinocruiser/" target="_blank" rel="noopener">Find a sailing that pays for itself → The Casino Cruiser</a></p>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var gEl = document.getElementById('comp-game');
+    var ciEl = document.getElementById('comp-coinin');
+    var cvEl = document.getElementById('comp-value');
+    if (!gEl || !ciEl || !cvEl) return;
+
+    function money(n) {
+      var neg = n < 0;
+      var s = Math.abs(Math.round(n)).toLocaleString('en-US');
+      return (neg ? '-$' : '$') + s;
+    }
+
+    function update() {
+      var edge = parseFloat(gEl.value) || 0;
+      var coinIn = parseFloat(ciEl.value) || 0;
+      var comp = parseFloat(cvEl.value) || 0;
+      var loss = coinIn * edge / 100;
+      var net = comp - loss;
+      var eff = coinIn > 0 ? (net / coinIn) * 100 : 0;
+
+      document.getElementById('comp-loss').textContent = money(-loss);
+      document.getElementById('comp-unlocked').textContent = money(comp);
+      var netEl = document.getElementById('comp-net');
+      netEl.textContent = (net >= 0 ? '+' : '-') + money(net).replace('-', '');
+      netEl.style.color = net >= 0 ? 'var(--green, #10b981)' : 'var(--red, #ef4444)';
+      var effEl = document.getElementById('comp-edge');
+      effEl.textContent = (eff >= 0 ? '+' : '') + eff.toFixed(2) + '%';
+      effEl.style.color = eff >= 0 ? 'var(--green, #10b981)' : 'var(--red, #ef4444)';
+
+      var v = document.getElementById('comp-verdict');
+      v.textContent = net >= 0
+        ? 'The house takes about ' + money(loss) + ' of your ' + money(coinIn) + ' coin-in. The comp is worth ' + money(comp) + '. Net: +' + money(net) + ', or +' + eff.toFixed(2) + '% on coin-in — the rare seat where the player is the house.'
+        : 'The house takes about ' + money(loss) + ' of your ' + money(coinIn) + ' coin-in against a ' + money(comp) + ' comp. Net: ' + money(net) + ', or ' + eff.toFixed(2) + '% on coin-in. At this edge the comp does not cover the loss — play a tighter game or a bigger offer.';
+    }
+
+    [gEl, ciEl, cvEl].forEach(function (el) {
       el.addEventListener('input', update);
       el.addEventListener('change', update);
     });
