@@ -13,6 +13,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I Am The Casino — 成為莊家 · 選擇權收入、賭場數學與贈禮郵輪</title>
 <meta name="description" content="成為莊家。選擇權收入、賭場優勢玩法、贈禮郵輪、飯店優惠——誠實的數學，沒有大師廢話。">
+<link rel="manifest" href="/manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW reg fail:', err));
+    });
+  }
+</script>
 <style>
 :root{
   --bg:#0b0e14; --bg2:#0f1420; --card:#131926; --line:#232c40;
