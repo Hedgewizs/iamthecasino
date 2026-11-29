@@ -1197,9 +1197,11 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
       document.getElementById('opt-edge').textContent = edge.toFixed(2) + '%';
       document.getElementById('opt-mult').textContent = mult.toFixed(1) + '\u00D7';
 
-      document.getElementById('opt-verdict').textContent = edge >= 1.5
-        ? 'At ' + delta + '\u0394 with ' + dte + ' DTE, the clock pays you ' + edge.toFixed(2) + '% of capital \u2014 ' + mult.toFixed(1) + '\u00D7 the casino\u2019s ' + CASINO_MID + '% midpoint edge per hand. You are not betting on a spin; you are collecting rent on it.'
-        : 'Below the casino floor: at ' + delta + '\u0394 the theta harvest is ' + edge.toFixed(2) + '% \u2014 thinner than the 1.5% house edge a blackjack table already takes. Sell closer to the money or give the trade more time.';
+      document.getElementById('opt-verdict').textContent = cap <= 0
+        ? 'Enter a capital amount to see the trade.'
+        : (edge >= 1.5
+          ? 'At ' + delta + '\u0394 with ' + dte + ' DTE, the clock pays you ' + edge.toFixed(2) + '% of capital \u2014 ' + mult.toFixed(1) + '\u00D7 the casino\u2019s ' + CASINO_MID + '% midpoint edge per hand. You are not betting on a spin; you are collecting rent on it.'
+          : 'Below the casino floor: at ' + delta + '\u0394 the theta harvest is ' + edge.toFixed(2) + '% \u2014 thinner than the 1.5% house edge a blackjack table already takes. Sell closer to the money or give the trade more time.');
     }
 
     [dEl, tEl, cEl].forEach(function (el) {
