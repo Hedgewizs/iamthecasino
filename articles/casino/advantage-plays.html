@@ -372,7 +372,11 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
 <div class="wrap">
   <nav class="nav">
     <a class="brand" href="/"><img src="/assets/logo.webp" alt="I Am The Casino" style="height:44px;vertical-align:middle;border-radius:50%"></a>
-    <div class="nav-links"><a href="/articles/">Articles</a></div>
+    <div class="nav-links">
+      <a href="https://hedgewizs.github.io/optionswizard/" target="_blank">📈 Options</a>
+      <a href="https://hedgewizs.github.io/thecasinocruiser/" target="_blank">🚢 Cruise On the House</a>
+      <a href="/articles/casino/advantage-plays.html" class="active">🎲 Casino Advantage Plays</a>
+    </div>
     <div class="lang-switch"><a href="/">EN</a><a href="/tw/">中</a></div>
   </nav>
 </div>
@@ -809,6 +813,62 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
         Freeplay and cashback are "hard comps" (real casino cash). To maximize AP yield, extract 100% of room/dining offers you would otherwise pay cash for, 
         and convert all freeplay using low-variance 9/6 Jacks or Better (99.54% conversion rate).
       </div>
+
+      <!-- Interactive Comp Yield Widget -->
+      <div class="comp-calculator" style="background:#0b1120; border:1px solid var(--line); border-radius:8px; padding:1.25rem; margin-top:1.5rem;">
+        <h4 style="color:var(--green-dim); margin-bottom:1rem;">⚡ Interactive Comp & Theo Calculator</h4>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; margin-bottom:1rem;">
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">Total Coin-In ($)</label>
+            <input type="number" id="calc-coinin" value="10000" style="width:100%; background:var(--card); border:1px solid var(--line); color:var(--text); padding:0.5rem; border-radius:4px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">Game RTP (%)</label>
+            <input type="number" id="calc-rtp" value="98.0" step="0.1" style="width:100%; background:var(--card); border:1px solid var(--line); color:var(--text); padding:0.5rem; border-radius:4px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">Casino Theo Hold (%)</label>
+            <input type="number" id="calc-hold" value="4.0" step="0.5" style="width:100%; background:var(--card); border:1px solid var(--line); color:var(--text); padding:0.5rem; border-radius:4px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">Reinvestment Rate (%)</label>
+            <input type="number" id="calc-reinvest" value="30" step="5" style="width:100%; background:var(--card); border:1px solid var(--line); color:var(--text); padding:0.5rem; border-radius:4px;">
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding-top:0.75rem; border-top:1px solid var(--line); font-size:0.9rem;">
+          <div>Expected Loss: <span id="res-loss" style="color:var(--red); font-weight:700;">-$200.00</span></div>
+          <div>Generated Comp Budget: <span id="res-comps" style="color:var(--green-dim); font-weight:700;">+$120.00</span></div>
+          <div>Net Advantage Yield: <span id="res-yield" style="color:var(--amber); font-weight:700;">-$80.00 (-0.8%)</span></div>
+        </div>
+      </div>
+
+      <script>
+      function updateCalculator() {
+        const coinin = parseFloat(document.getElementById('calc-coinin').value) || 0;
+        const rtp = parseFloat(document.getElementById('calc-rtp').value) || 0;
+        const hold = parseFloat(document.getElementById('calc-hold').value) || 0;
+        const reinvest = parseFloat(document.getElementById('calc-reinvest').value) || 0;
+
+        const houseEdge = (100 - rtp) / 100;
+        const expectedLoss = coinin * houseEdge;
+        const theo = coinin * (hold / 100);
+        const compBudget = theo * (reinvest / 100);
+        const netYield = compBudget - expectedLoss;
+        const netPct = coinin > 0 ? (netYield / coinin * 100).toFixed(1) : 0;
+
+        document.getElementById('res-loss').textContent = '-$' + expectedLoss.toFixed(2);
+        document.getElementById('res-comps').textContent = '+$' + compBudget.toFixed(2);
+        document.getElementById('res-yield').textContent = (netYield >= 0 ? '+' : '') + '$' + netYield.toFixed(2) + ' (' + netPct + '%)';
+        document.getElementById('res-yield').style.color = netYield >= 0 ? 'var(--green-dim)' : 'var(--red)';
+      }
+
+      ['calc-coinin', 'calc-rtp', 'calc-hold', 'calc-reinvest'].forEach(function(id) {
+        document.getElementById(id).addEventListener('input', updateCalculator);
+      });
+
+      // Initial calculation
+      updateCalculator();
+      </script>
     </div>
   </section>
 
