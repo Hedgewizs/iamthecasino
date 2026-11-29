@@ -1,0 +1,15 @@
+{
+  "name": "I Am The Casino — Advantage Play Hub",
+  "short_name": "IAmTheCasino",
+  "start_url": "/articles/casino/advantage-plays.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "/assets/logo.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    }
+  ]
+}

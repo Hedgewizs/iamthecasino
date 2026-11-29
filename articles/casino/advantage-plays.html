@@ -24,6 +24,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casino Advantage Plays — Complete Hub | I Am The Casino</title>
 <meta name="description" content="The definitive advantage play directory: Blackjack, Craps, Baccarat, Roulette, Video Poker (+100% RTP tables), Advantage Slots (persistent state & MHB), and 289+ casino listings from VPFree2. Honest math, no guru nonsense.">
+<link rel="manifest" href="/manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW reg fail:', err));
+    });
+  }
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -366,6 +374,22 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   #comp-math .case-study .grid-2{grid-template-columns:1fr}
   .sticky-anchor-nav{margin:0 -10px 1.5rem;padding-left:10px;padding-right:10px}
 }
+
+/* Print styles for AP Pocket Card */
+@media print {
+  header, footer, .hub-subnav, .comp-calculator, .mhb-calculator, #casino-directory, button { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .wrap { max-width: 100% !important; padding: 0 !important; }
+  .module-box { border: none !important; box-shadow: none !important; padding: 0 !important; }
+  table { border: 1px solid #000 !important; width: 100% !important; font-size: 8pt !important; }
+  th, td { border: 1px solid #ccc !important; color: #000 !important; padding: 4px 6px !important; }
+  .td-taboo { color: #b91c1c !important; font-weight: bold; }
+  .td-exception { color: #b45309 !important; font-weight: bold; }
+  .highlight-pill, .ap-badge { display: none !important; }
+  h2, h3, h4 { color: #000 !important; }
+  p { color: #333 !important; }
+}
+
 </style>
 </head>
 <body>
@@ -521,6 +545,10 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
       <span class="highlight-pill">Positive EV Opportunity</span>
       <h2>🃏 Video Poker: Optimal Strategy & Taboos Matrix <span class="ap-badge">AP</span></h2>
       <p>Unlike slot machines, Video Poker displays the exact probabilities on the paytable glass. When paired with full-pay schedules (like 9/6 Jacks or Better at 99.54%, or 100%+ machines like Full-Pay Deuces Wild) and player club cashback/multipliers, the game flips to a true positive return. Below is the complete strategy hierarchy for Jacks or Better — what to hold, the rare exceptions, and the <strong>taboos</strong> (plays that mathematically destroy your EV).</p>
+
+      <button onclick="window.print()" style="background:var(--card); border:1px solid var(--line); color:var(--muted); padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem; cursor:pointer; margin-bottom:1rem; display:inline-flex; align-items:center; gap:0.4rem;" onmouseover="this.style.borderColor='var(--gold)'; this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--line)'; this.style.color='var(--muted)'">
+        🖨️ Print / Save Pocket Card (PDF)
+      </button>
 
       <div class="table-container">
         <table class="vp-table">
@@ -737,6 +765,73 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
           <li><strong>88 Fortunes (SG):</strong> Minor/Major MHB progressives</li>
         </ul>
       </div>
+
+      <!-- Interactive MHB Progressive Tipping Point Calculator -->
+      <div class="mhb-calculator" style="background:#0b1120; border:1px solid var(--line); border-radius:8px; padding:1.25rem; margin-top:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+          <h4 style="color:var(--amber); margin:0; font-size:1.05rem;">🎯 Must-Hit-By (MHB) Tipping Point Calculator</h4>
+          <span style="font-size:0.75rem; background:rgba(245,158,11,0.15); color:var(--amber); padding:2px 8px; border-radius:4px; font-weight:700;">+EV Threshold Tool</span>
+        </div>
+        
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:1rem; margin-bottom:1rem;">
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">Current Meter ($)</label>
+            <input type="number" id="mhb-current" value="488.50" step="0.5" style="width:100%; background:var(--card); border:1px solid var(--line); color:var(--text); padding:0.5rem; border-radius:4px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">Must-Hit Ceiling ($)</label>
+            <input type="number" id="mhb-ceiling" value="500.00" step="5" style="width:100%; background:var(--card); border:1px solid var(--line); color:var(--text); padding:0.5rem; border-radius:4px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">Base Game RTP (%)</label>
+            <input type="number" id="mhb-rtp" value="88.0" step="0.5" style="width:100%; background:var(--card); border:1px solid var(--line); color:var(--text); padding:0.5rem; border-radius:4px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">Meter Contribution (%)</label>
+            <input type="number" id="mhb-contrib" value="3.0" step="0.25" style="width:100%; background:var(--card); border:1px solid var(--line); color:var(--text); padding:0.5rem; border-radius:4px;">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; padding-top:0.75rem; border-top:1px solid var(--line); font-size:0.9rem;">
+          <div>+EV Tipping Trigger: <strong id="mhb-trigger" style="color:var(--green-dim);">$486.20</strong></div>
+          <div>Remaining to Hit: <strong id="mhb-remaining" style="color:#38bdf8;">$11.50</strong></div>
+          <div>Estimated Spins Needed: <strong id="mhb-spins" style="color:var(--amber);">~128 spins</strong></div>
+          <div>Status: <strong id="mhb-verdict" style="color:var(--green-dim); font-weight:700;">+EV (PLAY)</strong></div>
+        </div>
+      </div>
+
+      <script>
+      function updateMHBCalc() {
+        const cur = parseFloat(document.getElementById('mhb-current').value) || 0;
+        const ceil = parseFloat(document.getElementById('mhb-ceiling').value) || 0;
+        const rtp = (parseFloat(document.getElementById('mhb-rtp').value) || 88) / 100;
+        const contrib = (parseFloat(document.getElementById('mhb-contrib').value) || 3) / 100;
+        
+        const remaining = Math.max(0, ceil - cur);
+        // Break-even threshold formula: Tipping Point = Ceiling - (Ceiling * contrib / (2 * (1 - rtp)))
+        const threshold = ceil - (ceil * contrib / (2 * (1 - rtp)));
+        const avgCostPerDollar = (1 - rtp) / contrib;
+        const estimatedSpins = Math.round((remaining / (contrib * 2.5))); // assuming $2.50 avg bet
+        
+        document.getElementById('mhb-trigger').innerText = '$' + threshold.toFixed(2);
+        document.getElementById('mhb-remaining').innerText = '$' + remaining.toFixed(2);
+        document.getElementById('mhb-spins').innerText = '~' + Math.max(1, estimatedSpins) + ' spins';
+        
+        const verdictEl = document.getElementById('mhb-verdict');
+        if (cur >= threshold) {
+          verdictEl.innerText = '+EV (FAVORABLE)';
+          verdictEl.style.color = 'var(--green-dim)';
+        } else {
+          verdictEl.innerText = '-EV (WAIT UNTIL $' + threshold.toFixed(2) + ')';
+          verdictEl.style.color = 'var(--red)';
+        }
+      }
+      ['mhb-current', 'mhb-ceiling', 'mhb-rtp', 'mhb-contrib'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateMHBCalc);
+      });
+      updateMHBCalc();
+      </script>
 
       <h3>3. Floor-Walking Protocol</h3>
       <ul>

@@ -1,0 +1,82 @@
+// Service Worker for I Am The Casino - Offline Casino Floor Mode
+// Caches: /, /articles/casino/advantage-plays.html, /vpfree2_data.json, /assets/*
+
+const CACHE_NAME = 'iamthecasino-v1';
+const OFFLINE_CORE = [
+  '/',
+  '/articles/casino/advantage-plays.html',
+  '/vpfree2_data.json',
+  '/manifest.json',
+  '/assets/logo.webp'
+];
+
+// Install - cache core assets
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(OFFLINE_CORE))
+      .then(() => self.skipWaiting())
+  );
+});
+
+// Activate - clean old caches
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+// Fetch - network first, fallback to cache
+self.addEventListener('fetch', (event) => {
+  // Only handle GET requests
+  if (event.request.method !== 'GET') return;
+
+  // Skip non-http(s) requests
+  if (!event.request.url.startsWith('http')) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        // Cache successful responses
+        if (response.ok) {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+        }
+        return response;
+      })
+      .catch(() => {
+        // Network failed - try cache
+        return caches.match(event.request)
+          .then((cachedResponse) => {
+            if (cachedResponse) {
+              return cachedResponse;
+            }
+            // Fallback for navigation requests
+            if (event.request.mode === 'navigate') {
+              return caches.match('/articles/casino/advantage-plays.html');
+            }
+            return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+          });
+      })
+  );
+});
+
+// Background sync for offline actions (if needed later)
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'sync-forms') {
+    event.waitUntil(syncForms());
+  }
+});
+
+async function syncForms() {
+  // Placeholder for future form sync
+  console.log('Background sync triggered');
+}
