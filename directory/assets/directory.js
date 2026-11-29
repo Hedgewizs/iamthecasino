@@ -385,8 +385,8 @@
       setError('observed', 'Describe what you observed in at least 3 characters.');
       firstInvalid = firstInvalid || els.reportObserved;
     }
-    if (evidence && !/^https?:\/\//i.test(evidence)) {
-      setError('evidence', 'Evidence URL must start with http:// or https://.');
+    if (evidence && !new RegExp('^https?://', 'i').test(evidence)) {
+      setError('evidence', 'Evidence URL must start with http or https.');
       firstInvalid = firstInvalid || els.reportEvidence;
     }
 
