@@ -1,0 +1,10 @@
+#cookie-banner[hidden] { display:none }
+#cookie-banner { box-sizing:border-box; position:fixed; inset:auto 0 0; z-index:9999; padding:12px 16px; color:var(--text,#f0f2f9); background:var(--card,#131827); border-top:1px solid var(--line,#363d54); box-shadow:0 -4px 20px #0005; font:inherit }
+.cookie-panel { max-width:1080px; margin:auto; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between }
+.cookie-panel p { margin:0; font-size:.875rem; line-height:1.4 }
+.cookie-panel a { color:var(--gold,#ffd36a) }
+.cookie-actions { display:flex; gap:8px }
+.cookie-actions button, #cookie-settings { font:inherit; color:inherit; cursor:pointer }
+.cookie-actions button { padding:6px 12px; min-height:36px; border:1px solid #8792ad; border-radius:7px; background:transparent; font-size:.875rem }
+#cookie-settings { text-decoration:underline; background:none; border:0; padding:4px 0; font-size:.875rem }
+.cookie-actions button:focus-visible, #cookie-settings:focus-visible { outline:2px solid var(--gold,#ffd36a); outline-offset:3px }
