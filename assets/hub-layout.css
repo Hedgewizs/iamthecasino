@@ -1,0 +1,12 @@
+.hero-tool-cta { display:inline-block; margin-top:12px; padding:9px 15px; border:1px solid var(--gold); border-radius:8px; color:var(--gold); font-weight:700; text-decoration:none }
+.hero-tool-cta:focus-visible,.site-nav a:focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+@media(max-width:640px) {
+  .site-nav.nav { display:grid; grid-template-columns:1fr auto; grid-template-areas:'brand locale' 'links links'; gap:7px; padding:8px 0 }
+  .site-nav .brand { grid-area:brand; justify-self:start }
+  .site-nav .lang-switch { grid-area:locale; display:flex; align-items:center; gap:4px; white-space:nowrap }
+  .site-nav .nav-links { grid-area:links; display:flex; flex-wrap:wrap; gap:2px 8px; min-width:0 }
+  .site-nav .nav-links a { white-space:nowrap; font-size:.85rem; padding:4px 2px; line-height:1.4 }
+  .tools-hero.hero { padding:20px 0 18px }
+  .tools-hero .hero-logo, .tools-hero img { max-width:86px; height:auto; margin-bottom:8px }
+  .tools-hero .tagline { margin-bottom:0 }
+}

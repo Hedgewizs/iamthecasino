@@ -15,6 +15,7 @@ const OFFLINE_CORE = [
   '/assets/deep-link.js',
   '/assets/consent.js',
   '/assets/consent.css',
+  '/assets/hub-layout.css',
   '/directory/',
   '/directory/index.html',
   '/directory/assets/directory.css',
