@@ -1,13 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-HFRQ2Q21MV"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-HFRQ2Q21MV');
-</script>
+<link rel="stylesheet" href="/assets/consent.css">
+<script defer src="/assets/consent.js" data-ads="true"></script>
 
 <link rel="canonical" href="https://iamthecasino.com/articles/casino/advantage-plays.html">
 <meta property="og:type" content="article">
@@ -494,10 +489,11 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
 
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230b1120%22/><text x=%2250%22 y=%2276%22 font-size=%2266%22 text-anchor=%22middle%22 fill=%22%23f5b942%22>&#9824;</text></svg>">
+<link rel="stylesheet" href="/assets/hub-layout.css">
 </head>
 <body>
 <div class="wrap">
-  <nav class="nav">
+  <nav class="nav site-nav" aria-label="Main navigation">
     <a class="brand" href="/"><img src="/assets/logo.webp" alt="I Am The Casino" style="height:44px;vertical-align:middle;border-radius:50%"></a>
     <div class="nav-links">
       <a href="https://options.iamthecasino.com/" target="_blank">📈 Options</a>
@@ -510,11 +506,13 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   </nav>
 </div>
 
-<header class="hero">
+<main id="main-content">
+<header class="hero tools-hero">
   <div class="wrap">
     <div class="chip"><img src="/assets/logo.webp" alt="I Am The Casino logo"></div>
     <h1>Casino <span class="gold">Advantage Plays</span></h1>
     <p class="tagline">Seven poker and casino labs + casino directory. Every bet, every system, every +EV machine — tested honestly with real math. No guru nonsense, no hidden edge.</p>
+    <a class="hero-tool-cta" href="https://poker.iamthecasino.com/">Try Poker Lab →</a>
   </div>
 </header>
 
@@ -1549,97 +1547,26 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   </section>
 </div>
 
+</main>
+
 <footer>
   <div class="wrap">
     <div class="disclaimer"><strong>Disclaimer:</strong> Educational content only — not financial or gambling advice. Options trading involves substantial risk of loss. Casino games have a fixed house edge no system overcomes. Advantage play requires skill, discipline, and adequate bankroll. Play and trade responsibly, within your means.</div>
     <p class="footer-links"><a href="/privacy-policy.html">Privacy Policy</a> · <a href="/about.html">About</a> · <a href="/terms.html">Terms</a> · <a href="/articles/">Articles</a> · <a href="/contact.html">Contact</a></p>
     <p>© 2026 I Am The Casino · <a href="https://cruise.iamthecasino.com/">The Casino Cruiser</a></p>
   </div>
+  <button type="button" id="cookie-settings">Cookie settings</button>
 </footer>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2871648321226549" crossorigin="anonymous"></script>
-<!-- Cookie consent banner -->
-<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:16px 20px;z-index:9999;font-size:.88rem;color:var(--text);box-shadow:0 -4px 20px rgba(0,0,0,.3)">
-  <div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;max-width:1080px;margin:0 auto">
-    <p style="margin:0;max-width:600px">We use cookies for analytics (GA4) and ads (AdSense). By continuing, you accept our <a href="/privacy-policy.html" style="color:var(--gold)">Privacy Policy</a>.</p>
-    <div style="display:flex;gap:12px">
-      <button id="cookie-accept" class="btn btn-primary" style="padding:8px 16px;font-size:.85rem">Accept</button>
-      <button id="cookie-decline" class="btn btn-ghost" style="padding:8px 16px;font-size:.85rem">Decline</button>
+<script src="/assets/deep-link.js"></script>
+<aside id="cookie-banner" aria-label="Cookie settings" hidden>
+  <div class="cookie-panel">
+    <p>Allow optional analytics and advertising cookies? You can still use the site if you decline. <a href="/privacy-policy.html">Privacy Policy</a></p>
+    <div class="cookie-actions">
+      <button type="button" id="cookie-accept">Accept</button>
+      <button type="button" id="cookie-decline">Decline</button>
     </div>
   </div>
-</div>
-<script>
-(function(){
-  var banner = document.getElementById('cookie-banner');
-  var accepted = localStorage.getItem('cookie-consent');
-  if (!accepted) { banner.style.display = 'block'; }
-  document.getElementById('cookie-accept').addEventListener('click', function(){
-    localStorage.setItem('cookie-consent', 'accepted');
-    banner.style.display = 'none';
-  });
-  document.getElementById('cookie-decline').addEventListener('click', function(){
-    localStorage.setItem('cookie-consent', 'declined');
-    banner.style.display = 'none';
-  });
-})();
-
-// Cruise Tier-Match Widget
-const TIER_DATA = {
-  "caesars-diamond": {
-    match: "MSC Voyagers Club Diamond · Holland America · Carnival Fun Match",
-    comp: "Free Oceanview or Balcony Cabin (Up to 7–10 Nights) + Priority Boarding",
-    estValue: "$1,800 – $2,800",
-    strategy: "Match Caesars Diamond to Wyndham Diamond, then match Wyndham to MSC Voyagers Club for instant Diamond status without ever stepping on a ship."
-  },
-  "mgm-gold": {
-    match: "Celebrity Cruises · Royal Caribbean Casino Royale Match · MSC",
-    comp: "Waived Resort Fees in Vegas + Complimentary Interior/Oceanview Stateroom Offers",
-    estValue: "$1,400 – $2,200",
-    strategy: "MGM Gold waives all resort fees in Las Vegas and triggers quarterly casino comp cabin certificates via Royal Caribbean and Celebrity partner programs."
-  },
-  "unity-icon": {
-    match: "Royal Caribbean · Celebrity · MSC Diamond Match",
-    comp: "Annual Complimentary 7-Night Cruise Certificate (Balcony Stateroom)",
-    estValue: "$2,200 – $3,400",
-    strategy: "Hard Rock Unity Icon status directly includes an annual complimentary cruise certificate across participating cruise partners."
-  },
-  "ocean-prime": {
-    match: "MSC Cruises (Free Oceanview) · Resorts World · Wynn Tier Match",
-    comp: "Annual Complimentary 7-Night MSC Cruise + Comped Stay at Resorts World Bimini",
-    estValue: "$2,500 – $3,500",
-    strategy: "Ocean Casino AC Prime tier provides one of the strongest cruise comp guarantees: an annual 7-night cruise certificate with zero coin-in requirement at sea."
-  },
-  "wynn-platinum": {
-    match: "Holland America Line · Carnival · MSC Diamond",
-    comp: "Complimentary Stateroom Certificate + $200–$500 Onboard Freeplay Credit",
-    estValue: "$2,000 – $3,200",
-    strategy: "Wynn Platinum casino host mailers match directly into Holland America premium balcony offers with pre-loaded casino freeplay."
-  }
-};
-
-function renderTierResult() {
-  const selected = document.getElementById('tier-select').value;
-  const data = TIER_DATA[selected];
-  document.getElementById('tier-result').innerHTML = `
-    <div style="font-size:0.85rem; color:#10b981; font-weight:700; margin-bottom:0.25rem;">MATCHABLE CRUISE LINES:</div>
-    <div style="color:#fff; font-size:1rem; font-weight:600; margin-bottom:0.75rem;">${data.match}</div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem; font-size:0.85rem; margin-bottom:0.75rem;">
-      <div><span style="color:#94a3b8;">Expected Comp Offer:</span><br><strong style="color:#f59e0b;">${data.comp}</strong></div>
-      <div><span style="color:#94a3b8;">Est. Comp Utility Value:</span><br><strong style="color:#10b981;">${data.estValue}</strong></div>
-    </div>
-    <p style="font-size:0.8rem; color:#94a3b8; border-top:1px solid #243552; padding-top:0.75rem; margin:0;">
-      <strong>Arbitrage Strategy:</strong> ${data.strategy}
-    </p>
-    <div style="margin-top:1rem; text-align:right;">
-      <a href="https://cruise.iamthecasino.com/" target="_blank" style="color:#10b981; font-size:0.85rem; font-weight:700; text-decoration:none;">
-        View Detailed Matching Guide on The Casino Cruiser →
-      </a>
-    </div>
-  `;
-}
-document.getElementById('tier-select').addEventListener('change', renderTierResult);
-renderTierResult();
-</script>
-<script src="/assets/deep-link.js"></script>
+</aside>
 </body>
 </html>

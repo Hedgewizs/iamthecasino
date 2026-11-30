@@ -1,13 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-HFRQ2Q21MV"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-HFRQ2Q21MV');
-</script>
+<link rel="stylesheet" href="/assets/consent.css">
+<script defer src="/assets/consent.js" data-ads="true"></script>
 
 <link rel="canonical" href="https://iamthecasino.com/tw/articles/casino/advantage-plays.html">
 <meta property="og:type" content="website">
@@ -137,21 +132,25 @@ a.game-card:hover .go::after{transform:translateX(4px)}
 .comp-cta{margin:.9rem 0 0;font-size:.92rem}
 .comp-cta a{color:var(--gold);font-weight:600;text-decoration:none}
 </style>
+<link rel="stylesheet" href="/assets/hub-layout.css">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
 </head>
 <body>
 <div class="wrap">
-  <nav class="nav">
+  <nav class="nav site-nav" aria-label="主要導覽">
     <a class="brand" href="/"><img src="/assets/logo.webp" alt="I Am The Casino" style="height:44px;vertical-align:middle;border-radius:50%"></a>
     <div class="nav-links"><a href="/articles/">文章</a><a href="https://poker.iamthecasino.com/">撲克實驗室</a></div>
     <div class="lang-switch"><a href="/">EN</a><a href="/tw/" class="active">中</a></div>
   </nav>
 </div>
 
-<header class="hero">
+<main id="main-content">
+<header class="hero tools-hero">
   <div class="wrap">
     <div class="chip"><img src="/assets/logo.webp" alt="I Am The Casino logo"></div>
     <h1>賭場 <span class="gold">優勢玩法</span></h1>
     <p class="tagline">七個撲克與賭場遊戲實驗室。每個賭注、每套系統、每個邊注——都經過誠實測試，真實數學。沒有大師廢話，沒有隱藏優勢。</p>
+    <a class="hero-tool-cta" href="https://poker.iamthecasino.com/">立即試用撲克實驗室 →</a>
   </div>
 </header>
 
@@ -596,40 +595,26 @@ a.game-card:hover .go::after{transform:translateX(4px)}
   </section>
 </div>
 
+</main>
+
 <footer>
   <div class="wrap">
     <div class="disclaimer"><strong>Disclaimer:</strong> Educational content only — not financial advice. Options trading involves substantial risk of loss. Casino games have a fixed house edge no system overcomes. Play and trade responsibly, within your means.</div>
     <p class="footer-links"><a href="/privacy-policy.html">隱私權政策</a> · <a href="/about.html">關於我們</a> · <a href="/terms.html">使用條款</a> · <a href="/articles/">文章</a> · <a href="/contact.html">聯絡我們</a></p>
     <p>© 2026 I Am The Casino · <a href="https://cruise.iamthecasino.com/">賭場巡航家</a></p>
   </div</div>
+  <button type="button" id="cookie-settings">Cookie 設定</button>
 </footer>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2871648321226549" crossorigin="anonymous"></script>
-<!-- Cookie consent banner -->
-<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:16px 20px;z-index:9999;font-size:.88rem;color:var(--text);box-shadow:0 -4px 20px rgba(0,0,0,.3)">
-  <div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;max-width:1080px;margin:0 auto">
-    <p style="margin:0;max-width:600px">We use cookies for analytics (GA4) and ads (AdSense). By continuing, you accept our <a href="/privacy-policy.html" style="color:var(--gold)">Privacy Policy</a>.</p>
-    <div style="display:flex;gap:12px">
-      <button id="cookie-accept" class="btn btn-primary" style="padding:8px 16px;font-size:.85rem">Accept</button>
-      <button id="cookie-decline" class="btn btn-ghost" style="padding:8px 16px;font-size:.85rem">Decline</button>
+<script src="/assets/deep-link.js"></script>
+<aside id="cookie-banner" aria-label="Cookie 設定" hidden>
+  <div class="cookie-panel">
+    <p>是否允許選用的分析與廣告 Cookie？拒絕後仍可使用本站。 <a href="/privacy-policy.html">隱私權政策</a></p>
+    <div class="cookie-actions">
+      <button type="button" id="cookie-accept">接受</button>
+      <button type="button" id="cookie-decline">拒絕</button>
     </div>
   </div>
-</div>
-<script>
-(function(){
-  var banner = document.getElementById('cookie-banner');
-  var accepted = localStorage.getItem('cookie-consent');
-  if (!accepted) { banner.style.display = 'block'; }
-  document.getElementById('cookie-accept').addEventListener('click', function(){
-    localStorage.setItem('cookie-consent', 'accepted');
-    banner.style.display = 'none';
-  });
-  document.getElementById('cookie-decline').addEventListener('click', function(){
-    localStorage.setItem('cookie-consent', 'declined');
-    banner.style.display = 'none';
-  });
-})();
-</script>
-<script src="/assets/deep-link.js"></script>
+</aside>
 </body>
 </html>
