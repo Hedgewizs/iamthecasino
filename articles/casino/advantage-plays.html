@@ -162,7 +162,7 @@ footer .disclaimer{max-width:760px;margin:0 auto 16px;font-size:.8rem;opacity:.7
 
 /* Game grid specific */
 .games-grid{display:grid;gap:24px}
-.games-grid-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.games-grid-2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 .game-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px;text-decoration:none;color:var(--text);display:block;transition:transform .1s ease,border-color .1s ease}
 a.game-card:hover{transform:translateY(-4px);border-color:var(--gold);text-decoration:none}
 .game-card .icon{font-size:3rem;margin-bottom:16px}
@@ -504,6 +504,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
       <a href="https://cruise.iamthecasino.com/" target="_blank">🚢 Cruise On the House</a>
       <a href="/articles/casino/advantage-plays.html" class="active">🎲 Casino Advantage Plays</a>
       <a href="/directory/">🎯 Directory</a>
+      <a href="https://poker.iamthecasino.com/">Poker Lab</a>
     </div>
     <div class="lang-switch"><a href="/">EN</a><a href="/tw/">中</a></div>
   </nav>
@@ -513,7 +514,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   <div class="wrap">
     <div class="chip"><img src="/assets/logo.webp" alt="I Am The Casino logo"></div>
     <h1>Casino <span class="gold">Advantage Plays</span></h1>
-    <p class="tagline">Six lab-grade simulators + casino directory. Every bet, every system, every +EV machine — tested honestly with real math. No guru nonsense, no hidden edge.</p>
+    <p class="tagline">Seven poker and casino labs + casino directory. Every bet, every system, every +EV machine — tested honestly with real math. No guru nonsense, no hidden edge.</p>
   </div>
 </header>
 
@@ -592,7 +593,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   <!-- HUB SUBNAV (sticky) -->
   <nav class="hub-subnav" aria-label="Page sections">
     <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
-      <a href="#all-labs" style="color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 9999px; background: var(--card); border: 1px solid var(--line);">🕹️ Six Game Labs</a>
+      <a href="#all-labs" style="color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 9999px; background: var(--card); border: 1px solid var(--line);">🕹️ Seven Game Labs</a>
       <a href="#video-poker" style="color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 9999px; background: var(--card); border: 1px solid var(--line);">🃏 VP Strategy Matrix</a>
       <a href="#advantage-slots" style="color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 9999px; background: var(--card); border: 1px solid var(--line);">🎰 AP Slots & MHB</a>
       <a href="#comp-math" style="color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 9999px; background: var(--card); border: 1px solid var(--line);">🏨 Comp & Theo Math</a>
@@ -603,7 +604,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
   <!-- ALL LABS WRAPPER -->
   <div id="all-labs">
 
-  <!-- SIX GAME CARDS -->
+  <!-- TABLE GAME CARDS -->
   <section class="block" id="table-games">
     <h2><span class="dot"></span>Table Games — Where Math Beats the House</h2>
     <div class="games-grid games-grid-2">
@@ -653,6 +654,13 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
           <li>Every progression tested over millions of spins — all fail long-term</li>
           <li>Sector targeting & visual ballistics simulator; comp-churn optimization</li>
         </ul>
+        <span class="go">Enter the Lab</span>
+      </a>
+      <a class="game-card" href="https://poker.iamthecasino.com/">
+        <div class="icon">♠️</div>
+        <h3>Poker Lab</h3>
+        <div class="meta">Rake-adjusted EV • Starting-hand ranges • Bankroll tools</div>
+        <p>Compare Texas Hold’em cash games under different rake structures, estimate hourly EV and the break-even win rate, and explore a 13×13 starting-hand range matrix and bankroll tools.</p>
         <span class="go">Enter the Lab</span>
       </a>
     </div>
@@ -1534,7 +1542,7 @@ tbody td{padding:.85rem 1rem;vertical-align:top}
     <p class="section-sub">Three rules, applied everywhere — at the craps table, in the options market, on the cruise ship.</p>
     <div class="grid grid-3">
       <div class="card"><div class="icon">🏦</div><h3>1. Be the house</h3><p>The house doesn't gamble — it collects a small edge, thousands of times, with iron risk control. Sell options the same way: premium in, probability on your side, size so no single loss matters.</p></div>
-      <div class="card"><div class="icon">🔢</div><h3>2. Know the math</h3><p>Every bet has a price. Every option has a fair value. If you can't state the edge, you're the sucker at the table. All six labs exist to make the math visible.</p></div>
+      <div class="card"><div class="icon">🔢</div><h3>2. Know the math</h3><p>Every bet has a price. Every option has a fair value. If you can't state the edge, you're the sucker at the table. All seven labs exist to make the math visible.</p></div>
       <div class="card"><div class="icon">🎰</div><h3>3. Get paid to play</h3><p>Casinos comp players who understand expected value. Cruise lines, credit cards, brokerages — the system rewards volume. Play smart, and the comps pay for the lifestyle.</p></div>
     </div>
     <p class="affil-note">Affiliate disclosure: some links on this page are Amazon affiliate links. As an Amazon Associate I earn from qualifying purchases — it costs you nothing and keeps the labs free.</p>
