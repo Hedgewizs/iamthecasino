@@ -177,12 +177,12 @@
   <div class="dialog-head">
     <div>
       <h2 id="report-title">Report a floor change</h2>
-      <p id="report-desc">Build a local JSON report. Nothing is sent, uploaded, or submitted.</p>
+      <p id="report-desc">Tell us what changed. You can keep a local copy of your report.</p>
     </div>
     <button class="btn small ghost" type="button" id="close-report" aria-label="Close report dialog">Close</button>
   </div>
   <div class="dialog-body">
-    <p class="dialog-note"><strong>No implied submission.</strong> This form has no endpoint by default. It creates a JSON file you can copy or download. No email, account, or personal data is collected. A backend can be plugged in later through <code>config.js</code>; until then, nothing leaves this page. The optional <strong>Email report</strong> button opens a pre-filled message in your own mail app — this page never sends it and never records a submission.</p>
+    <p class="dialog-note">If <strong>Submit report</strong> is available, it sends your report privately for review. Generating, copying, or downloading a local report does not submit it. <strong>Email report</strong> only opens a draft in your mail app. No account is needed. <strong>Do not include personal information</strong>; see the <a href="/privacy-policy.html">Privacy Policy</a>.</p>
     <form id="report-form" novalidate>
       <div class="dialog-grid">
         <div class="field">
@@ -206,23 +206,24 @@
         </div>
         <div class="field full" id="other-property-wrap" hidden>
           <label for="report-other-property">Property name (if not listed)</label>
-          <input id="report-other-property" name="other_property" type="text" autocomplete="off" placeholder="Casino name and city">
+          <input id="report-other-property" name="other_property" type="text" maxlength="120" autocomplete="off" placeholder="Casino name and city">
           <span class="error" id="report-other-property-error" role="alert"></span>
         </div>
         <div class="field full">
           <label for="report-observed">What did you observe?</label>
-          <textarea id="report-observed" name="observed" required minlength="3" placeholder="Example: The $10 craps table now has a $15 minimum."></textarea>
+          <textarea id="report-observed" name="observed" required minlength="3" maxlength="1000" placeholder="Example: The $10 craps table now has a $15 minimum."></textarea>
           <span class="error" id="report-observed-error" role="alert"></span>
         </div>
         <div class="field full">
           <label for="report-evidence">Evidence URL (optional)</label>
-          <input id="report-evidence" name="evidence_url" type="url" inputmode="url" placeholder="https&#58;//…">
+          <input id="report-evidence" name="evidence_url" type="url" maxlength="500" inputmode="url" placeholder="https&#58;//…">
           <span class="hint">A public operator page, photo, or notice. Leave blank if you have none.</span>
           <span class="error" id="report-evidence-error" role="alert"></span>
         </div>
         <div class="field full">
           <label for="report-notes">Notes (optional)</label>
-          <textarea id="report-notes" name="notes" placeholder="Date, time, table number, or anything else that helps verify the report."></textarea>
+          <textarea id="report-notes" name="notes" maxlength="500" placeholder="Date, time, table number, or anything else that helps verify the report."></textarea>
+          <span class="error" id="report-notes-error" role="alert"></span>
         </div>
       </div>
       <div class="dialog-actions">
@@ -230,7 +231,7 @@
         <button class="btn" type="button" id="copy-report" disabled>Copy JSON</button>
         <button class="btn" type="button" id="download-report" disabled>Download JSON</button>
         <button class="btn" type="button" id="email-report" disabled>Email report</button>
-        <button class="btn ghost" type="button" id="send-report" hidden>Send to configured backend</button>
+        <button class="btn ghost" type="button" id="send-report" hidden>Submit report</button>
       </div>
       <p class="report-status" id="report-status" role="status" aria-live="polite"></p>
       <pre id="report-preview" tabindex="-1" hidden></pre>

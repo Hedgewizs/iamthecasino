@@ -4,11 +4,17 @@
 
   var cfg = window.CASINO_DIRECTORY_CONFIG || {};
   var staleAfterDays = Number(cfg.staleAfterDays) || 180;
+  var reportEndpoint = cfg.reportEndpoint || cfg.reportEndpointProduction || '';
+  var reportPublishableKey = cfg.reportPublishableKey || '';
+  var reportTimeoutMs = Number(cfg.reportTimeoutMs) > 0 ? Number(cfg.reportTimeoutMs) : 12000;
+  var backendEnabled = !!(reportEndpoint && reportPublishableKey);
   var state = {
     data: null,
     filters: { search: '', region: '', category: '', maxMin: null },
     lastReport: null,
-    lastFocus: null
+    lastFocus: null,
+    sending: false,
+    requestSeq: 0
   };
 
   var els = {
@@ -52,7 +58,17 @@
     field: document.getElementById('report-field-error'),
     other: document.getElementById('report-other-property-error'),
     observed: document.getElementById('report-observed-error'),
-    evidence: document.getElementById('report-evidence-error')
+    evidence: document.getElementById('report-evidence-error'),
+    notes: document.getElementById('report-notes-error')
+  };
+
+  var errorInputs = {
+    property: els.reportProperty,
+    field: els.reportField,
+    other: els.reportOther,
+    observed: els.reportObserved,
+    evidence: els.reportEvidence,
+    notes: els.reportNotes
   };
 
   function text(value) {
@@ -310,12 +326,16 @@
 
   function openReport(propertyId) {
     state.lastFocus = document.activeElement;
+    // Any response still in flight belongs to a previous dialog session.
+    state.requestSeq += 1;
+    state.sending = false;
     els.reportStatus.textContent = '';
     els.reportStatus.className = 'report-status';
     els.reportPreview.hidden = true;
     els.reportPreview.textContent = '';
     els.copyReport.disabled = true;
     els.downloadReport.disabled = true;
+    if (els.sendReport) els.sendReport.disabled = false;
     state.lastReport = null;
     clearErrors();
 
@@ -336,6 +356,10 @@
   }
 
   function closeReport() {
+    // Invalidate any pending submission so a late response cannot repaint
+    // the dialog after it has been closed or reopened.
+    state.requestSeq += 1;
+    state.sending = false;
     if (typeof els.dialog.close === 'function') {
       els.dialog.close();
     } else {
@@ -348,15 +372,17 @@
 
   function clearErrors() {
     Object.keys(errors).forEach(function (key) {
+      if (!errors[key]) return;
       errors[key].textContent = '';
-      var input = key === 'property' ? els.reportProperty : key === 'field' ? els.reportField : key === 'other' ? els.reportOther : key === 'observed' ? els.reportObserved : els.reportEvidence;
+      var input = errorInputs[key];
       if (input) input.removeAttribute('aria-invalid');
     });
   }
 
   function setError(key, message) {
+    if (!errors[key]) return;
     errors[key].textContent = message;
-    var input = key === 'property' ? els.reportProperty : key === 'field' ? els.reportField : key === 'other' ? els.reportOther : key === 'observed' ? els.reportObserved : els.reportEvidence;
+    var input = errorInputs[key];
     if (input) input.setAttribute('aria-invalid', 'true');
   }
 
@@ -369,6 +395,7 @@
     var field = els.reportField.value;
     var observed = els.reportObserved.value.trim();
     var evidence = els.reportEvidence.value.trim();
+    var notes = els.reportNotes.value.trim();
 
     if (!propertyValue) {
       setError('property', 'Choose a property or choose Other / not listed.');
@@ -376,6 +403,9 @@
     }
     if (isOther && !otherName) {
       setError('other', 'Enter the property name.');
+      firstInvalid = firstInvalid || els.reportOther;
+    } else if (isOther && otherName.length > 120) {
+      setError('other', 'Keep the property name to 120 characters or fewer.');
       firstInvalid = firstInvalid || els.reportOther;
     }
     if (!field) {
@@ -385,10 +415,20 @@
     if (observed.length < 3) {
       setError('observed', 'Describe what you observed in at least 3 characters.');
       firstInvalid = firstInvalid || els.reportObserved;
+    } else if (observed.length > 1000) {
+      setError('observed', 'Keep the observation to 1000 characters or fewer.');
+      firstInvalid = firstInvalid || els.reportObserved;
     }
-    if (evidence && !new RegExp('^https?://', 'i').test(evidence)) {
+    if (evidence.length > 500) {
+      setError('evidence', 'Keep the evidence URL to 500 characters or fewer.');
+      firstInvalid = firstInvalid || els.reportEvidence;
+    } else if (evidence && !new RegExp('^https?://', 'i').test(evidence)) {
       setError('evidence', 'Evidence URL must start with http or https.');
       firstInvalid = firstInvalid || els.reportEvidence;
+    }
+    if (notes.length > 500) {
+      setError('notes', 'Keep notes to 500 characters or fewer.');
+      firstInvalid = firstInvalid || els.reportNotes;
     }
 
     if (firstInvalid) {
@@ -406,6 +446,17 @@
         : { id: null, name: propertyValue, region_id: null, region_label: null };
     }
 
+    if (property.id && String(property.id).length > 100) {
+      setError('property', 'The selected property identifier is too long.');
+      els.reportProperty.focus();
+      return null;
+    }
+    if (property.name && property.name.length > 120) {
+      setError('property', 'Keep the property name to 120 characters or fewer.');
+      els.reportProperty.focus();
+      return null;
+    }
+
     return {
       report_schema: 'casino-directory-report/1.0',
       generated_at: new Date().toISOString(),
@@ -416,22 +467,26 @@
       field: field,
       observed: observed,
       evidence_url: evidence || null,
-      notes: els.reportNotes.value.trim() || null,
+      notes: notes || null,
       reporter_contact: null,
       disclaimer: 'Unverified reader report. Not submitted. Confirm current floor conditions on-site.'
     };
   }
 
-  function generateReport(event) {
-    event.preventDefault();
-    var report = validateReport();
-    if (!report) return;
+  function showLocalReport(report) {
     state.lastReport = report;
     els.reportPreview.textContent = JSON.stringify(report, null, 2);
     els.reportPreview.hidden = false;
     els.copyReport.disabled = false;
     els.downloadReport.disabled = false;
     if (els.emailReport && cfg.reportEmail) els.emailReport.disabled = false;
+  }
+
+  function generateReport(event) {
+    event.preventDefault();
+    var report = validateReport();
+    if (!report) return;
+    showLocalReport(report);
     els.reportStatus.textContent = 'Local report generated. Nothing has been sent.';
     els.reportStatus.className = 'report-status ok';
     els.reportPreview.focus();
@@ -516,26 +571,75 @@
     window.location.href = url;
   }
 
-  function sendReport() {
-    if (!state.lastReport) return;
-    var endpoint = cfg.reportEndpoint;
-    if (!endpoint) {
+  function backendPayload(report) {
+    // Minimal contract payload. No account, contact, schema, or disclaimer.
+    return {
+      property_id: report.property && report.property.id ? String(report.property.id) : null,
+      property_name: report.property && report.property.name ? report.property.name : '',
+      field: report.field,
+      observed: report.observed,
+      evidence_url: report.evidence_url || null,
+      notes: report.notes || null
+    };
+  }
+
+  function sendReport(event) {
+    if (event) event.preventDefault();
+    if (state.sending) return;
+
+    // Rebuild from the current controls; never post a stale preview.
+    var report = validateReport();
+    if (!report) return;
+    showLocalReport(report);
+
+    if (!backendEnabled) {
       els.reportStatus.textContent = 'No backend is configured. The local JSON is still available.';
       els.reportStatus.className = 'report-status warn';
       return;
     }
+
+    var seq = state.requestSeq;
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    state.sending = true;
+    els.sendReport.disabled = true;
     els.reportStatus.textContent = 'Sending to the configured backend…';
     els.reportStatus.className = 'report-status';
-    fetch(endpoint, {
+
+    if (controller) {
+      timer = setTimeout(function () { controller.abort(); }, reportTimeoutMs);
+    }
+
+    fetch(reportEndpoint, {
       method: cfg.reportMethod || 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state.lastReport)
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': reportPublishableKey
+      },
+      body: JSON.stringify({ report: backendPayload(report) }),
+      signal: controller ? controller.signal : undefined
     }).then(function (response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
-      els.reportStatus.textContent = 'Report sent to the configured backend.';
+      return response.json();
+    }).then(function (value) {
+      // Success is only the exact JSON boolean true.
+      if (value !== true) throw new Error('Unexpected response');
+      if (timer) clearTimeout(timer);
+      if (seq !== state.requestSeq) return;
+      state.sending = false;
+      els.sendReport.disabled = true;
+      report.submitted = true;
+      report.backend = 'configured';
+      report.disclaimer = 'Unverified reader report. Submitted to the configured directory backend.';
+      showLocalReport(report);
+      els.reportStatus.textContent = 'Submitted. Thank you — the local copy is still yours to keep.';
       els.reportStatus.className = 'report-status ok';
     }).catch(function () {
-      els.reportStatus.textContent = 'Send failed. Your local JSON is still available.';
+      if (timer) clearTimeout(timer);
+      if (seq !== state.requestSeq) return;
+      state.sending = false;
+      els.sendReport.disabled = false;
+      els.reportStatus.textContent = 'Could not confirm submission. The report may have been received. Copy, download, or email it instead.';
       els.reportStatus.className = 'report-status warn';
     });
   }
@@ -592,8 +696,10 @@
       closeReport();
     });
 
-    if (cfg.reportEndpoint) {
+    if (backendEnabled) {
       els.sendReport.hidden = false;
+    } else {
+      els.sendReport.hidden = true;
     }
     if (els.emailReport) {
       if (cfg.reportEmail) {

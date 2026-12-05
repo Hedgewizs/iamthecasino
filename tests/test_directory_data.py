@@ -86,13 +86,12 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertNotIn("vpfree2", combined)
         self.assertNotIn("vpfree", combined)
 
-    def test_no_supabase_or_workers_provisioning(self):
+    def test_no_workers_or_service_worker_provisioning(self):
         combined = "\n".join(
             path.read_text(encoding="utf-8", errors="ignore")
             for path in DIRECTORY.rglob("*")
             if path.is_file()
         ).lower()
-        self.assertNotIn("supabase", combined)
         self.assertNotIn("cloudflare workers", combined)
         self.assertNotIn("service worker", combined)
 
@@ -107,10 +106,20 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertNotIn("sign up", combined)
         self.assertNotIn("signup", combined)
 
-    def test_report_config_has_no_secret_and_defaults_to_no_endpoint(self):
+    def test_report_config_defaults_to_no_endpoint_and_names_production(self):
         config = (DIRECTORY / "assets" / "config.js").read_text(encoding="utf-8")
+        # The shipped site never submits on its own: no endpoint and no key.
         self.assertIn("reportEndpoint: null", config)
+        self.assertIn("reportPublishableKey: ''", config)
+        # The production endpoint is accurate and ready for preview injection.
+        self.assertIn(
+            "reportEndpointProduction: 'https://cbivieystulfykrwbygm.supabase.co"
+            "/rest/v1/rpc/submit_directory_report'",
+            config,
+        )
         self.assertNotRegex(config, r"(?i)(api[_-]?key|secret|token|password)\s*[:=]")
+        self.assertNotIn("Authorization", config)
+        self.assertNotIn("service_role", config)
 
     def test_filter_controls_exist_and_data_has_exact_labels(self):
         html = (DIRECTORY / "index.html").read_text(encoding="utf-8")
