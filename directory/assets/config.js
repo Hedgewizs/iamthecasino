@@ -24,7 +24,7 @@
 window.CASINO_DIRECTORY_CONFIG = {
   reportEndpoint: null,
   reportEndpointProduction: 'https://cbivieystulfykrwbygm.supabase.co/rest/v1/rpc/submit_directory_report',
-  reportPublishableKey: '',
+  reportPublishableKey: 'sb_publishable_sIqXD2Qy7kcYSt78TcO47w_KqDfW-vK',
   reportMethod: 'POST',
   reportTimeoutMs: 12000,
   reportEmail: 'contact@iamthecasino.com',
