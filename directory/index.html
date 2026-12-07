@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://iamthecasino.com/directory/">
 <meta property="og:title" content="Casino Advantage Play Directory — I Am The Casino">
-<meta property="og:description" content="Source-checked casino advantage-play conditions. Filter by region, game, and maximum acceptable minimum bet. Report floor changes as a local JSON file — no implied submission.">
+<meta property="og:description" content="Source-checked casino advantage-play conditions. Filter by region, game, and maximum acceptable minimum bet. Tell us about changes you saw on the casino floor.">
 <meta property="og:image" content="https://iamthecasino.com/assets/logo-1200.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Casino Advantage Play Directory — I Am The Casino">
@@ -52,6 +52,7 @@
       <span>I Am The Casino</span>
     </a>
     <nav class="nav" aria-label="Primary">
+      <a class="home-button" href="/">Home</a>
       <a href="/articles/">Articles</a>
       <a href="/articles/casino/advantage-plays.html">Casino Advantage Plays</a>
       <a href="/directory/" aria-current="page">Directory</a>
@@ -144,11 +145,10 @@
     <ul>
       <li>Currency is USD. The maximum-minimum-bet filter excludes any property whose minimum is unknown.</li>
       <li>Categories are only applied when the operator page supports them. A missing category means “not published,” not “not available.”</li>
-      <li>No commercial directory data was copied. The schema and records are original, and the evidence links are official operator pages.</li>
+      <li>We compile these listings ourselves and link to official casino pages.</li>
       <li>This page does not load ads, analytics, or third-party scripts.</li>
     </ul>
     <div class="actions">
-      <button class="btn small" type="button" id="download-directory">Download directory JSON</button>
       <button class="btn small ghost" type="button" id="open-report-2">Report a floor change</button>
     </div>
   </section>
@@ -169,7 +169,7 @@
       <a href="/terms.html">Terms</a>
       <a href="/contact.html">Contact</a>
     </p>
-    <p>© 2026 I Am The Casino · Directory v1 · Local build, not published.</p>
+    <p>© 2026 I Am The Casino</p>
   </div>
 </footer>
 
@@ -177,64 +177,62 @@
   <div class="dialog-head">
     <div>
       <h2 id="report-title">Report a floor change</h2>
-      <p id="report-desc">Tell us what changed. You can keep a local copy of your report.</p>
+      <p id="report-desc">Choose the casino and tell us what changed. No account needed.</p>
     </div>
     <button class="btn small ghost" type="button" id="close-report" aria-label="Close report dialog">Close</button>
   </div>
   <div class="dialog-body">
-    <p class="dialog-note">If <strong>Submit report</strong> is available, it sends your report privately for review. Generating, copying, or downloading a local report does not submit it. <strong>Email report</strong> only opens a draft in your mail app. No account is needed. <strong>Do not include personal information</strong>; see the <a href="/privacy-policy.html">Privacy Policy</a>.</p>
     <form id="report-form" novalidate>
       <div class="dialog-grid">
-        <div class="field">
-          <label for="report-property">Property</label>
-          <select id="report-property" name="property" required>
-            <option value="">Select a property</option>
+        <div class="field full">
+          <label for="report-property">Casino</label>
+          <select id="report-property" name="property" required aria-describedby="report-property-error">
+            <option value="">Choose a casino</option>
           </select>
           <span class="error" id="report-property-error" role="alert"></span>
         </div>
-        <div class="field">
-          <label for="report-field">What changed?</label>
-          <select id="report-field" name="field" required>
-            <option value="">Select a field</option>
-            <option value="minimum_bet">Minimum bet</option>
-            <option value="game_availability">Game availability</option>
-            <option value="table_rules">Table rules</option>
-            <option value="last_verified">Last verified date</option>
-            <option value="other">Other</option>
-          </select>
-          <span class="error" id="report-field-error" role="alert"></span>
-        </div>
         <div class="field full" id="other-property-wrap" hidden>
-          <label for="report-other-property">Property name (if not listed)</label>
-          <input id="report-other-property" name="other_property" type="text" maxlength="120" autocomplete="off" placeholder="Casino name and city">
+          <label for="report-other-property">Casino name and city</label>
+          <input id="report-other-property" name="other_property" type="text" maxlength="120" autocomplete="off" aria-describedby="report-other-property-error">
           <span class="error" id="report-other-property-error" role="alert"></span>
         </div>
         <div class="field full">
-          <label for="report-observed">What did you observe?</label>
-          <textarea id="report-observed" name="observed" required minlength="3" maxlength="1000" placeholder="Example: The $10 craps table now has a $15 minimum."></textarea>
+          <label for="report-observed">What changed?</label>
+          <textarea id="report-observed" name="observed" required minlength="3" maxlength="1000" placeholder="Example: The craps minimum was $15 on Saturday night." aria-describedby="report-observed-error"></textarea>
           <span class="error" id="report-observed-error" role="alert"></span>
         </div>
-        <div class="field full">
-          <label for="report-evidence">Evidence URL (optional)</label>
-          <input id="report-evidence" name="evidence_url" type="url" maxlength="500" inputmode="url" placeholder="https&#58;//…">
-          <span class="hint">A public operator page, photo, or notice. Leave blank if you have none.</span>
-          <span class="error" id="report-evidence-error" role="alert"></span>
-        </div>
-        <div class="field full">
-          <label for="report-notes">Notes (optional)</label>
-          <textarea id="report-notes" name="notes" maxlength="500" placeholder="Date, time, table number, or anything else that helps verify the report."></textarea>
-          <span class="error" id="report-notes-error" role="alert"></span>
-        </div>
       </div>
+      <details id="report-details">
+        <summary>Add details (optional)</summary>
+        <div class="dialog-grid">
+          <div class="field full">
+            <label for="report-field">Type of change</label>
+            <select id="report-field" name="field">
+              <option value="other">Not sure or something else</option>
+              <option value="minimum_bet">Minimum bet</option>
+              <option value="game_availability">Games offered</option>
+              <option value="table_rules">Table rules</option>
+              <option value="last_verified">Date last seen</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="report-evidence">Link to a public notice or photo</label>
+            <input id="report-evidence" name="evidence_url" type="url" maxlength="500" inputmode="url" aria-describedby="report-evidence-error">
+            <span class="error" id="report-evidence-error" role="alert"></span>
+          </div>
+          <div class="field full">
+            <label for="report-notes">Anything else we should know?</label>
+            <textarea id="report-notes" name="notes" maxlength="500" placeholder="Date, time, or table number" aria-describedby="report-notes-error"></textarea>
+            <span class="error" id="report-notes-error" role="alert"></span>
+          </div>
+        </div>
+      </details>
+      <p class="dialog-note">We review reports privately. Do not include personal information. <a href="/privacy-policy.html">Privacy Policy</a></p>
       <div class="dialog-actions">
-        <button class="btn primary" type="submit">Generate local report</button>
-        <button class="btn" type="button" id="copy-report" disabled>Copy JSON</button>
-        <button class="btn" type="button" id="download-report" disabled>Download JSON</button>
-        <button class="btn" type="button" id="email-report" disabled>Email report</button>
-        <button class="btn ghost" type="button" id="send-report" hidden>Submit report</button>
+        <button class="btn primary" type="submit" id="send-report" hidden>Send report</button>
+        <button class="btn" type="button" id="email-report" hidden>Email this report instead</button>
       </div>
       <p class="report-status" id="report-status" role="status" aria-live="polite"></p>
-      <pre id="report-preview" tabindex="-1" hidden></pre>
     </form>
   </div>
 </dialog>

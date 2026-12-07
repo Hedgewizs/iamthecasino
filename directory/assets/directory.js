@@ -11,7 +11,6 @@
   var state = {
     data: null,
     filters: { search: '', region: '', category: '', maxMin: null },
-    lastReport: null,
     lastFocus: null,
     sending: false,
     requestSeq: 0
@@ -32,12 +31,12 @@
     emptyFilters: document.getElementById('empty-filters'),
     tierGrid: document.getElementById('tier-grid'),
     leadsCopy: document.getElementById('leads-copy'),
-    downloadDirectory: document.getElementById('download-directory'),
     openReport: document.getElementById('open-report'),
     openReport2: document.getElementById('open-report-2'),
     dialog: document.getElementById('report-dialog'),
     closeReport: document.getElementById('close-report'),
     reportForm: document.getElementById('report-form'),
+    reportDetails: document.getElementById('report-details'),
     reportProperty: document.getElementById('report-property'),
     reportField: document.getElementById('report-field'),
     reportOtherWrap: document.getElementById('other-property-wrap'),
@@ -46,16 +45,12 @@
     reportEvidence: document.getElementById('report-evidence'),
     reportNotes: document.getElementById('report-notes'),
     reportStatus: document.getElementById('report-status'),
-    reportPreview: document.getElementById('report-preview'),
-    copyReport: document.getElementById('copy-report'),
-    downloadReport: document.getElementById('download-report'),
     emailReport: document.getElementById('email-report'),
     sendReport: document.getElementById('send-report')
   };
 
   var errors = {
     property: document.getElementById('report-property-error'),
-    field: document.getElementById('report-field-error'),
     other: document.getElementById('report-other-property-error'),
     observed: document.getElementById('report-observed-error'),
     evidence: document.getElementById('report-evidence-error'),
@@ -64,7 +59,6 @@
 
   var errorInputs = {
     property: els.reportProperty,
-    field: els.reportField,
     other: els.reportOther,
     observed: els.reportObserved,
     evidence: els.reportEvidence,
@@ -286,9 +280,9 @@
       return '<option value="' + escapeHtml(category.id) + '">' + escapeHtml(category.label) + '</option>';
     }).join('');
 
-    els.reportProperty.innerHTML = '<option value="">Select a property</option>' + properties.map(function (property) {
+    els.reportProperty.innerHTML = '<option value="">Choose a casino</option>' + properties.map(function (property) {
       return '<option value="' + escapeHtml(property.id) + '">' + escapeHtml(property.name) + ' — ' + escapeHtml(regionLabel(property.region_id)) + '</option>';
-    }).join('') + '<option value="__other__">Other / not listed</option>';
+    }).join('') + '<option value="__other__">Casino not listed</option>';
 
     if (els.tierGrid) {
       els.tierGrid.innerHTML = (state.data.tiers || []).map(function (tier) {
@@ -331,20 +325,19 @@
     state.sending = false;
     els.reportStatus.textContent = '';
     els.reportStatus.className = 'report-status';
-    els.reportPreview.hidden = true;
-    els.reportPreview.textContent = '';
-    els.copyReport.disabled = true;
-    els.downloadReport.disabled = true;
-    if (els.sendReport) els.sendReport.disabled = false;
-    state.lastReport = null;
+    els.sendReport.disabled = false;
+    els.emailReport.hidden = backendEnabled || !cfg.reportEmail;
+    els.emailReport.textContent = backendEnabled ? 'Email this report instead' : 'Open email draft';
+    els.emailReport.removeAttribute('data-mailto');
+    els.reportDetails.open = false;
     clearErrors();
 
     if (propertyId && els.reportProperty.querySelector('option[value="' + propertyId + '"]')) {
+      if (els.reportProperty.value !== propertyId) els.reportForm.reset();
       els.reportProperty.value = propertyId;
       els.reportOtherWrap.hidden = true;
     } else {
-      els.reportProperty.value = '';
-      els.reportOtherWrap.hidden = true;
+      els.reportOtherWrap.hidden = els.reportProperty.value !== '__other__';
     }
 
     if (typeof els.dialog.showModal === 'function') {
@@ -352,7 +345,7 @@
     } else {
       els.dialog.setAttribute('open', '');
     }
-    els.reportProperty.focus();
+    (propertyId ? els.reportObserved : els.reportProperty).focus();
   }
 
   function closeReport() {
@@ -392,13 +385,13 @@
     var propertyValue = els.reportProperty.value;
     var isOther = propertyValue === '__other__';
     var otherName = els.reportOther.value.trim();
-    var field = els.reportField.value;
+    var field = els.reportField.value || 'other';
     var observed = els.reportObserved.value.trim();
     var evidence = els.reportEvidence.value.trim();
     var notes = els.reportNotes.value.trim();
 
     if (!propertyValue) {
-      setError('property', 'Choose a property or choose Other / not listed.');
+      setError('property', 'Choose a casino, or choose Casino not listed.');
       firstInvalid = firstInvalid || els.reportProperty;
     }
     if (isOther && !otherName) {
@@ -407,10 +400,6 @@
     } else if (isOther && otherName.length > 120) {
       setError('other', 'Keep the property name to 120 characters or fewer.');
       firstInvalid = firstInvalid || els.reportOther;
-    }
-    if (!field) {
-      setError('field', 'Choose what changed.');
-      firstInvalid = firstInvalid || els.reportField;
     }
     if (observed.length < 3) {
       setError('observed', 'Describe what you observed in at least 3 characters.');
@@ -422,8 +411,8 @@
     if (evidence.length > 500) {
       setError('evidence', 'Keep the evidence URL to 500 characters or fewer.');
       firstInvalid = firstInvalid || els.reportEvidence;
-    } else if (evidence && !new RegExp('^https?://', 'i').test(evidence)) {
-      setError('evidence', 'Evidence URL must start with http or https.');
+    } else if (evidence && !isWebLink(evidence)) {
+      setError('evidence', 'Enter a full public link starting with https:// or leave this blank.');
       firstInvalid = firstInvalid || els.reportEvidence;
     }
     if (notes.length > 500) {
@@ -431,6 +420,7 @@
       firstInvalid = firstInvalid || els.reportNotes;
     }
 
+    if (errors.evidence.textContent || errors.notes.textContent) els.reportDetails.open = true;
     if (firstInvalid) {
       firstInvalid.focus();
       return null;
@@ -440,7 +430,7 @@
     if (isOther) {
       property = { id: null, name: otherName, region_id: null, region_label: null };
     } else {
-      var found = (state.data.properties || []).find(function (p) { return p.id === propertyValue; });
+      var found = ((state.data && state.data.properties) || []).find(function (p) { return p.id === propertyValue; });
       property = found
         ? { id: found.id, name: found.name, region_id: found.region_id, region_label: regionLabel(found.region_id) }
         : { id: null, name: propertyValue, region_id: null, region_label: null };
@@ -458,152 +448,53 @@
     }
 
     return {
-      report_schema: 'casino-directory-report/1.0',
-      generated_at: new Date().toISOString(),
-      directory_schema_version: state.data.schema_version,
-      submitted: false,
-      backend: null,
-      property: property,
+      property_id: property.id,
+      property_name: property.name,
       field: field,
       observed: observed,
       evidence_url: evidence || null,
-      notes: notes || null,
-      reporter_contact: null,
-      disclaimer: 'Unverified reader report. Not submitted. Confirm current floor conditions on-site.'
+      notes: notes || null
     };
   }
 
-  function showLocalReport(report) {
-    state.lastReport = report;
-    els.reportPreview.textContent = JSON.stringify(report, null, 2);
-    els.reportPreview.hidden = false;
-    els.copyReport.disabled = false;
-    els.downloadReport.disabled = false;
-    if (els.emailReport && cfg.reportEmail) els.emailReport.disabled = false;
-  }
-
-  function generateReport(event) {
-    event.preventDefault();
-    var report = validateReport();
-    if (!report) return;
-    showLocalReport(report);
-    els.reportStatus.textContent = 'Local report generated. Nothing has been sent.';
-    els.reportStatus.className = 'report-status ok';
-    els.reportPreview.focus();
-  }
-
-  function copyText(value) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(value).then(function () { return true; }).catch(function () { return false; });
+  function isWebLink(value) {
+    try {
+      return /^https?:\/\//i.test(value) && !/\s/.test(value) && !!new URL(value).hostname;
+    } catch (_) {
+      return false;
     }
-    return Promise.resolve(false);
   }
 
-  function copyReport() {
-    if (!state.lastReport) return;
-    copyText(JSON.stringify(state.lastReport, null, 2)).then(function (ok) {
-      if (ok) {
-        els.reportStatus.textContent = 'Copied to clipboard. Nothing has been sent.';
-        els.reportStatus.className = 'report-status ok';
-        return;
-      }
-      var selection = window.getSelection();
-      var range = document.createRange();
-      range.selectNodeContents(els.reportPreview);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      els.reportStatus.textContent = 'Clipboard access is unavailable. The JSON is selected; copy it manually.';
-      els.reportStatus.className = 'report-status warn';
-    });
-  }
-
-  function downloadReport() {
-    if (!state.lastReport) return;
-    var blob = new Blob([JSON.stringify(state.lastReport, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'casino-directory-report-' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    els.reportStatus.textContent = 'Downloaded locally. Nothing has been sent.';
-    els.reportStatus.className = 'report-status ok';
-  }
-
-  function buildMailto(report) {
-    var to = cfg.reportEmail || 'contact@iamthecasino.com';
-    var propertyName = report.property && report.property.name ? report.property.name : 'Unlisted property';
-    var subject = 'Casino directory report: ' + propertyName;
-    var lines = [
-      'Casino Advantage Play Directory \u2014 reader report',
-      '',
-      'Property: ' + propertyName,
-      'Field: ' + report.field,
-      'Observed: ' + report.observed,
-      'Evidence URL: ' + (report.evidence_url || 'none'),
-      'Notes: ' + (report.notes || 'none'),
-      'Generated: ' + report.generated_at,
-      'Submitted: false \u2014 this is a manual email fallback. Nothing was sent automatically.',
-      '',
-      'JSON:',
-      JSON.stringify(report, null, 2)
-    ];
-    var body = lines.join('\n');
-    return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-  }
-
-  function emailReport(event) {
-    if (event) event.preventDefault();
+  function emailReport() {
     var report = validateReport();
     if (!report) return;
-    state.lastReport = report;
-    els.reportPreview.textContent = JSON.stringify(report, null, 2);
-    els.reportPreview.hidden = false;
-    els.copyReport.disabled = false;
-    els.downloadReport.disabled = false;
-    if (els.emailReport) els.emailReport.disabled = false;
-    var url = buildMailto(report);
-    if (els.emailReport) els.emailReport.setAttribute('data-mailto', url);
-    els.reportStatus.textContent = 'Opening your email app with the report. Nothing is sent from this page.';
-    els.reportStatus.className = 'report-status ok';
+    var lines = ['Casino: ' + report.property_name, '', report.observed];
+    if (report.evidence_url) lines.push('', 'Public link: ' + report.evidence_url);
+    if (report.notes) lines.push('', 'Notes: ' + report.notes);
+    var url = 'mailto:' + cfg.reportEmail + '?subject=' + encodeURIComponent('Casino directory report: ' + report.property_name) + '&body=' + encodeURIComponent(lines.join('\n'));
+    els.emailReport.setAttribute('data-mailto', url);
+    els.reportStatus.textContent = 'Opening an email draft. Nothing has been sent from this page.';
+    els.reportStatus.className = 'report-status';
     window.location.href = url;
-  }
-
-  function backendPayload(report) {
-    // Minimal contract payload. No account, contact, schema, or disclaimer.
-    return {
-      property_id: report.property && report.property.id ? String(report.property.id) : null,
-      property_name: report.property && report.property.name ? report.property.name : '',
-      field: report.field,
-      observed: report.observed,
-      evidence_url: report.evidence_url || null,
-      notes: report.notes || null
-    };
   }
 
   function sendReport(event) {
     if (event) event.preventDefault();
-    if (state.sending) return;
-
-    // Rebuild from the current controls; never post a stale preview.
-    var report = validateReport();
-    if (!report) return;
-    showLocalReport(report);
-
+    if (state.sending || els.sendReport.disabled) return;
     if (!backendEnabled) {
-      els.reportStatus.textContent = 'No backend is configured. The local JSON is still available.';
-      els.reportStatus.className = 'report-status warn';
+      if (cfg.reportEmail) emailReport();
       return;
     }
+    var report = validateReport();
+    if (!report) return;
 
     var seq = state.requestSeq;
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = null;
     state.sending = true;
     els.sendReport.disabled = true;
-    els.reportStatus.textContent = 'Sending to the configured backend…';
+    els.emailReport.hidden = true;
+    els.reportStatus.textContent = 'Sending your report…';
     els.reportStatus.className = 'report-status';
 
     if (controller) {
@@ -616,10 +507,14 @@
         'Content-Type': 'application/json',
         'apikey': reportPublishableKey
       },
-      body: JSON.stringify({ report: backendPayload(report) }),
+      body: JSON.stringify({ report: report }),
       signal: controller ? controller.signal : undefined
     }).then(function (response) {
-      if (!response.ok) throw new Error('HTTP ' + response.status);
+      if (!response.ok) {
+        var error = new Error('Report not accepted');
+        error.status = response.status;
+        throw error;
+      }
       return response.json();
     }).then(function (value) {
       // Success is only the exact JSON boolean true.
@@ -628,33 +523,23 @@
       if (seq !== state.requestSeq) return;
       state.sending = false;
       els.sendReport.disabled = true;
-      report.submitted = true;
-      report.backend = 'configured';
-      report.disclaimer = 'Unverified reader report. Submitted to the configured directory backend.';
-      showLocalReport(report);
-      els.reportStatus.textContent = 'Submitted. Thank you — the local copy is still yours to keep.';
+      els.reportForm.reset();
+      els.reportOtherWrap.hidden = true;
+      els.reportDetails.open = false;
+      els.emailReport.hidden = true;
+      els.reportStatus.textContent = 'Report received. Thank you! We’ll review it before changing the directory.';
       els.reportStatus.className = 'report-status ok';
-    }).catch(function () {
+    }).catch(function (error) {
       if (timer) clearTimeout(timer);
       if (seq !== state.requestSeq) return;
       state.sending = false;
       els.sendReport.disabled = false;
-      els.reportStatus.textContent = 'Could not confirm submission. The report may have been received. Copy, download, or email it instead.';
+      els.emailReport.hidden = !cfg.reportEmail;
+      els.reportStatus.textContent = error.status === 429
+        ? 'We couldn’t accept this report right now. It may be a duplicate or we may have reached our report limit. You can email it instead.'
+        : 'We couldn’t confirm your report was received. Your text is still here. Check your connection and try again' + (cfg.reportEmail ? ', or open an email draft.' : '.');
       els.reportStatus.className = 'report-status warn';
     });
-  }
-
-  function downloadDirectory() {
-    if (!state.data) return;
-    var blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'casinos.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
   function bind() {
@@ -668,12 +553,8 @@
     els.openReport.addEventListener('click', function () { openReport(null); });
     els.openReport2.addEventListener('click', function () { openReport(null); });
     els.closeReport.addEventListener('click', closeReport);
-    els.reportForm.addEventListener('submit', generateReport);
-    els.copyReport.addEventListener('click', copyReport);
-    els.downloadReport.addEventListener('click', downloadReport);
-    if (els.emailReport) els.emailReport.addEventListener('click', emailReport);
-    els.sendReport.addEventListener('click', sendReport);
-    els.downloadDirectory.addEventListener('click', downloadDirectory);
+    els.reportForm.addEventListener('submit', sendReport);
+    els.emailReport.addEventListener('click', emailReport);
 
     els.reportProperty.addEventListener('change', function () {
       els.reportOtherWrap.hidden = els.reportProperty.value !== '__other__';
@@ -696,18 +577,7 @@
       closeReport();
     });
 
-    if (backendEnabled) {
-      els.sendReport.hidden = false;
-    } else {
-      els.sendReport.hidden = true;
-    }
-    if (els.emailReport) {
-      if (cfg.reportEmail) {
-        els.emailReport.disabled = false;
-      } else {
-        els.emailReport.hidden = true;
-      }
-    }
+    els.sendReport.hidden = !backendEnabled;
   }
 
   function init() {

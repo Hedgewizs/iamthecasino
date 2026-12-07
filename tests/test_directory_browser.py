@@ -238,52 +238,6 @@ class DirectoryBrowserTests(unittest.TestCase):
         self.assertEqual(focused, "open-report")
 
     # -- report dialog ---------------------------------------------------
-    def test_report_validation_and_no_submission(self):
-        posts = []
-        self.page.on("request", lambda req: posts.append(req.url) if req.method == "POST" else None)
-
-        self.page.click("#open-report")
-        self.assertTrue(self.page.locator("#report-dialog").is_visible())
-        self.assertEqual(self.page.locator("#report-dialog").get_attribute("aria-labelledby"), "report-title")
-        self.assertTrue(self.page.locator("#send-report").is_hidden())
-
-        # Empty submit surfaces inline errors and creates no report.
-        self.page.click("#report-form button[type=submit]")
-        self.assertTrue(self.page.locator("#report-property-error").is_visible())
-        self.assertIn("Choose a property", self.page.locator("#report-property-error").inner_text())
-        self.assertIn("Choose what changed", self.page.locator("#report-field-error").inner_text())
-        self.assertIn("at least 3 characters", self.page.locator("#report-observed-error").inner_text())
-        self.assertTrue(self.page.locator("#report-preview").is_hidden())
-
-        # Invalid evidence URL is rejected.
-        self.page.select_option("#report-property", "bellagio-las-vegas")
-        self.page.select_option("#report-field", "minimum_bet")
-        self.page.fill("#report-observed", "The craps minimum moved to $15.")
-        self.page.fill("#report-evidence", "not-a-url")
-        self.page.click("#report-form button[type=submit]")
-        self.assertIn("must start with http", self.page.locator("#report-evidence-error").inner_text())
-        self.assertTrue(self.page.locator("#report-preview").is_hidden())
-
-        # Valid report: local JSON only, explicitly not submitted.
-        self.page.fill("#report-evidence", "https://example.com/notice")
-        self.page.click("#report-form button[type=submit]")
-        self.page.wait_for_selector("#report-preview:not([hidden])")
-        report = json.loads(self.page.locator("#report-preview").inner_text())
-        self.assertEqual(report["report_schema"], "casino-directory-report/1.0")
-        self.assertFalse(report["submitted"])
-        self.assertIsNone(report["backend"])
-        self.assertIsNone(report["reporter_contact"])
-        self.assertEqual(report["property"]["id"], "bellagio-las-vegas")
-        self.assertEqual(report["field"], "minimum_bet")
-        self.assertIn("Not submitted", report["disclaimer"])
-        self.assertIn("Nothing has been sent", self.page.locator("#report-status").inner_text())
-        self.assertEqual(posts, [])
-
-        # Close returns focus to the opener and no request left the page.
-        self.page.click("#close-report")
-        self.assertFalse(self.page.locator("#report-dialog").is_visible())
-        self.assertEqual(posts, [])
-
     def test_tier_badges_match_supported_categories(self):
         """Good/Better/Best is only shown when the input data supports it."""
         expected = {}
@@ -334,94 +288,9 @@ class DirectoryBrowserTests(unittest.TestCase):
         finally:
             context.close()
 
-    def test_report_download_and_copy(self):
-        self.context.grant_permissions(["clipboard-read", "clipboard-write"])
-        self.page.click("#open-report")
-        self.page.select_option("#report-property", "golden-nugget-downtown")
-        self.page.select_option("#report-field", "table_rules")
-        self.page.fill("#report-observed", "The 3:2 blackjack table now pays 6:5.")
-        self.page.click("#report-form button[type=submit]")
-        self.page.wait_for_selector("#report-preview:not([hidden])")
-
-        with self.page.expect_download() as download_info:
-            self.page.click("#download-report")
-        download = download_info.value
-        self.assertTrue(download.suggested_filename.startswith("casino-directory-report-"))
-        self.assertTrue(download.suggested_filename.endswith(".json"))
-        path = download.path()
-        report = json.loads(Path(path).read_text(encoding="utf-8"))
-        self.assertFalse(report["submitted"])
-        self.assertEqual(report["property"]["id"], "golden-nugget-downtown")
-
-        self.page.click("#copy-report")
-        self.page.wait_for_function(
-            "() => document.getElementById('report-status').textContent.indexOf('Copied') !== -1"
-        )
-        clip = self.page.evaluate("() => navigator.clipboard.readText()")
-        self.assertEqual(json.loads(clip)["report_schema"], "casino-directory-report/1.0")
-
-    def test_mailto_fallback_opens_mail_app_and_never_posts(self):
-        """The email fallback is a manual mailto: link with safe encoding."""
-        posts = []
-        self.page.on("request", lambda req: posts.append(req.url) if req.method == "POST" else None)
-
-        self.page.click("#open-report")
-        # The email fallback validates fields before building a mailto: link.
-        self.page.click("#email-report")
-        self.assertTrue(self.page.locator("#report-property-error").is_visible())
-        self.assertIsNone(self.page.locator("#email-report").get_attribute("data-mailto"))
-
-        self.page.select_option("#report-property", "bellagio-las-vegas")
-        self.page.select_option("#report-field", "minimum_bet")
-        self.page.fill("#report-observed", "The craps minimum moved to $15.")
-        self.page.fill("#report-evidence", "https://example.com/notice?utm=1&x=2")
-        self.page.click("#report-form button[type=submit]")
-        self.page.wait_for_selector("#report-preview:not([hidden])")
-
-        # The report stays local and unsubmitted before the email action.
-        report = json.loads(self.page.locator("#report-preview").inner_text())
-        self.assertFalse(report["submitted"])
-        self.assertIsNone(report["backend"])
-        self.assertTrue(self.page.locator("#email-report").is_visible())
-        self.assertFalse(self.page.locator("#email-report").is_disabled())
-
-        self.page.click("#email-report")
-        self.page.wait_for_function(
-            "() => document.getElementById('email-report').getAttribute('data-mailto')"
-        )
-        mailto = self.page.locator("#email-report").get_attribute("data-mailto")
-        self.assertTrue(mailto.startswith("mailto:contact@iamthecasino.com?"))
-
-        # Standard percent-encoding: spaces are %20, not '+', and line breaks are %0A.
-        self.assertIn("subject=Casino%20directory%20report", mailto)
-        self.assertIn("%0A", mailto)
-        self.assertNotIn("+", mailto.split("?", 1)[1])
-
-        from urllib.parse import urlsplit, parse_qs
-        query = parse_qs(urlsplit(mailto).query)
-        subject = query["subject"][0]
-        body = query["body"][0]
-        self.assertIn("Casino directory report", subject)
-        self.assertIn("Bellagio", subject)
-        self.assertIn("The craps minimum moved to $15.", body)
-        self.assertIn("https://example.com/notice?utm=1&x=2", body)
-        self.assertIn("Submitted: false", body)
-        self.assertIn("\"submitted\": false", body)
-
-        # The click only opens a mail client; no HTTP request is made.
-        self.assertEqual(posts, [])
-        self.assertIn("Nothing is sent", self.page.locator("#report-status").inner_text())
-        # JSON export remains available and still unsubmitted.
-        self.assertFalse(self.page.locator("#download-report").is_disabled())
-
-    def test_directory_json_download(self):
-        with self.page.expect_download() as download_info:
-            self.page.click("#download-directory")
-        download = download_info.value
-        self.assertEqual(download.suggested_filename, "casinos.json")
-        payload = json.loads(Path(download.path()).read_text(encoding="utf-8"))
-        self.assertEqual(payload["schema_version"], DATA["schema_version"])
-        self.assertEqual(len(payload["properties"]), len(DATA["properties"]))
+    def test_directory_has_no_technical_export_controls(self):
+        self.assertEqual(self.page.locator("#download-directory").count(), 0)
+        self.assertNotIn("JSON", self.page.locator("body").inner_text())
 
     # -- offline ---------------------------------------------------------
     def test_offline_reload_uses_service_worker(self):

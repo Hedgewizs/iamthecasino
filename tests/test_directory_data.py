@@ -106,12 +106,11 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertNotIn("sign up", combined)
         self.assertNotIn("signup", combined)
 
-    def test_report_config_defaults_to_no_endpoint_and_names_production(self):
+    def test_report_config_uses_production_endpoint_with_a_public_key_only(self):
         config = (DIRECTORY / "assets" / "config.js").read_text(encoding="utf-8")
-        # The shipped site never submits on its own: no endpoint and no key.
+        # The approved live key enables the explicit Send report action.
         self.assertIn("reportEndpoint: null", config)
-        self.assertIn("reportPublishableKey: ''", config)
-        # The production endpoint is accurate and ready for preview injection.
+        self.assertRegex(config, r"reportPublishableKey: 'sb_publishable_[A-Za-z0-9_-]+'")
         self.assertIn(
             "reportEndpointProduction: 'https://cbivieystulfykrwbygm.supabase.co"
             "/rest/v1/rpc/submit_directory_report'",

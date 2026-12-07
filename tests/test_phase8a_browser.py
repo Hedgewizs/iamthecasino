@@ -1,7 +1,7 @@
 """Phase 8A browser tests: directory report submission.
 
 Serves the repository over localhost and drives Chromium through Playwright.
-The production configuration ships with the submission key unset, so these
+The production configuration enables online reports. These
 tests inject a fixture ``config.js`` (the same convention the local preview
 server uses: replace the named ``reportEndpoint`` and
 ``reportPublishableKey`` values) and intercept the RPC endpoint.
@@ -11,10 +11,10 @@ Covered behaviour:
 * success only for HTTP ok + an exact JSON boolean ``true``
 * the exact ``{report: {...}}`` payload, with an ``apikey`` header and no
   ``Authorization`` header or contact/account fields
-* HTTP 429, non-boolean responses, and timeouts keep copy/download/email
+* HTTP 429, non-boolean responses, and timeouts preserve text and offer email
 * validation bounds and rebuilding from current inputs at send time
 * double-submit protection and no stale success leaking into a reopened dialog
-* default configuration keeps the send button hidden and sends nothing
+* disabled configuration offers only an email draft and sends nothing
 
 Run from the repository root:
 
@@ -48,7 +48,7 @@ PRODUCTION_ENDPOINT = (
     "https://cbivieystulfykrwbygm." + "supa" + "base.co" + ENDPOINT_PATH
 )
 TEST_KEY = "sb_publishable_phase8a_test_key"
-SCREENSHOT = Path("/root/.hermes/cache/scratch/phase8a-directory-success.png")
+
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -157,14 +157,11 @@ class Phase8ABrowserTests(unittest.TestCase):
                     evidence="https://example.com/notice", notes="Seen at 9pm.",
                     property_id="bellagio-las-vegas", field="minimum_bet"):
         self.page.select_option("#report-property", property_id)
+        self.page.locator("#report-details summary").click()
         self.page.select_option("#report-field", field)
         self.page.fill("#report-observed", observed)
         self.page.fill("#report-evidence", evidence)
         self.page.fill("#report-notes", notes)
-
-    def generate(self):
-        self.page.click("#report-form button[type=submit]")
-        self.page.wait_for_selector("#report-preview:not([hidden])")
 
     def send(self):
         self.page.click("#send-report")
@@ -193,9 +190,8 @@ class Phase8ABrowserTests(unittest.TestCase):
         notes = "Seen at 9pm on the main floor."
         self.fill_report(observed=observed, notes=notes,
                          evidence="https://example.com/notice?x=1&y=2")
-        self.generate()
         self.send()
-        self.wait_status("Submitted")
+        self.wait_status("Report received")
 
         self.assertEqual(len(self.posts), 1)
         post = self.posts[0]
@@ -219,36 +215,27 @@ class Phase8ABrowserTests(unittest.TestCase):
         # Data minimisation: no account, contact, schema, or disclaimer fields.
         self.assertNotIn("reporter_contact", json.dumps(body).lower())
         self.assertNotIn("email", json.dumps(body).lower())
-        self.assertIn("Submitted", self.status_text())
+        self.assertIn("Report received", self.status_text())
         self.assertNotIn("Could not confirm", self.status_text())
-        submitted_report = json.loads(self.page.locator("#report-preview").inner_text())
-        self.assertTrue(submitted_report["submitted"])
-        self.assertEqual(submitted_report["backend"], "configured")
+        self.assertTrue(self.page.locator("#send-report").is_disabled())
+        self.assertTrue(self.page.locator("#email-report").is_hidden())
+        self.assertEqual(self.page.locator("#report-observed").input_value(), "")
 
-        # Fallbacks remain available after a successful send.
-        self.assertFalse(self.page.locator("#download-report").is_disabled())
-        self.assertFalse(self.page.locator("#copy-report").is_disabled())
-        self.assertFalse(self.page.locator("#email-report").is_disabled())
-
-        SCREENSHOT.parent.mkdir(parents=True, exist_ok=True)
-        self.page.screenshot(path=str(SCREENSHOT), full_page=True)
 
     # -- failures keep the manual fallbacks ------------------------------
-    def test_429_failure_keeps_copy_download_and_email(self):
+    def test_429_failure_keeps_observation_and_email(self):
         self.open_page()
         self.route_submit(lambda: (429, '{"message":"Too Many Requests"}'))
         self.open_report()
         self.fill_report()
-        self.generate()
         self.send()
-        self.wait_status("Could not confirm submission")
+        self.wait_status("We couldn’t accept")
 
         self.assertEqual(len(self.posts), 1)
-        self.assertIn("may have been received", self.status_text())
+        self.assertIn("report limit", self.status_text())
         self.assertNotIn("Nothing was submitted", self.status_text())
-        self.assertFalse(self.page.locator("#copy-report").is_disabled())
-        self.assertFalse(self.page.locator("#download-report").is_disabled())
-        self.assertFalse(self.page.locator("#email-report").is_disabled())
+        self.assertTrue(self.page.locator("#email-report").is_visible())
+        self.assertIn("craps table", self.page.locator("#report-observed").input_value())
         self.assertFalse(self.page.locator("#send-report").is_disabled())
 
         # Email remains a manual mailto: fallback and makes no request.
@@ -267,31 +254,28 @@ class Phase8ABrowserTests(unittest.TestCase):
         self.route_submit(lambda: (200, '{"ok":true}'))
         self.open_report()
         self.fill_report()
-        self.generate()
         self.send()
-        self.wait_status("Could not confirm submission")
+        self.wait_status("We couldn’t confirm")
 
         self.assertEqual(len(self.posts), 1)
-        self.assertIn("may have been received", self.status_text())
+        self.assertIn("Your text is still here", self.status_text())
         self.assertNotIn("Nothing was submitted", self.status_text())
-        self.assertFalse(self.page.locator("#download-report").is_disabled())
-        self.assertFalse(self.page.locator("#email-report").is_disabled())
+        self.assertTrue(self.page.locator("#email-report").is_visible())
+        self.assertIn("craps table", self.page.locator("#report-observed").input_value())
 
     def test_timeout_is_a_failure_with_fallbacks(self):
         self.open_page(timeout_ms=250)
         self.route_submit(lambda: (time.sleep(0.8), (200, "true"))[1])
         self.open_report()
         self.fill_report()
-        self.generate()
         self.send()
-        self.wait_status("Could not confirm submission", timeout=6000)
+        self.wait_status("We couldn’t confirm", timeout=6000)
 
         self.assertEqual(len(self.posts), 1)
-        self.assertIn("may have been received", self.status_text())
+        self.assertIn("Your text is still here", self.status_text())
         self.assertNotIn("Nothing was submitted", self.status_text())
-        self.assertFalse(self.page.locator("#copy-report").is_disabled())
-        self.assertFalse(self.page.locator("#download-report").is_disabled())
-        self.assertFalse(self.page.locator("#email-report").is_disabled())
+        self.assertTrue(self.page.locator("#email-report").is_visible())
+        self.assertIn("craps table", self.page.locator("#report-observed").input_value())
 
     # -- send-time validation and request handling -----------------------
     def test_send_rebuilds_current_inputs(self):
@@ -299,13 +283,12 @@ class Phase8ABrowserTests(unittest.TestCase):
         self.route_submit(lambda: (200, "true"))
         self.open_report()
         self.fill_report(observed="Old observation text.", notes="Old note.")
-        self.generate()
 
-        # Change the form after the local report was generated.
+        # The request uses the latest form entries.
         self.page.fill("#report-observed", "Fresh observation from the floor.")
         self.page.fill("#report-notes", "Fresh note.")
         self.send()
-        self.wait_status("Submitted")
+        self.wait_status("Report received")
 
         payload = self.posts[0]["body"]["report"]
         self.assertEqual(payload["observed"], "Fresh observation from the floor.")
@@ -316,7 +299,6 @@ class Phase8ABrowserTests(unittest.TestCase):
         self.route_submit(lambda: (time.sleep(0.5), (200, "true"))[1])
         self.open_report()
         self.fill_report()
-        self.generate()
 
         # Two immediate clicks: the second must be ignored while in flight.
         self.page.evaluate(
@@ -324,7 +306,7 @@ class Phase8ABrowserTests(unittest.TestCase):
             " b.click(); b.click(); }"
         )
         self.assertTrue(self.page.locator("#send-report").is_disabled())
-        self.wait_status("Submitted", timeout=6000)
+        self.wait_status("Report received", timeout=6000)
         self.assertEqual(len(self.posts), 1)
 
     def test_stale_response_does_not_update_reopened_dialog(self):
@@ -332,7 +314,6 @@ class Phase8ABrowserTests(unittest.TestCase):
         self.route_submit(lambda: (time.sleep(0.8), (200, "true"))[1])
         self.open_report()
         self.fill_report()
-        self.generate()
         self.send()
 
         # Close and reopen before the response arrives.
@@ -342,7 +323,7 @@ class Phase8ABrowserTests(unittest.TestCase):
         self.page.wait_for_timeout(1300)
 
         status = self.status_text()
-        self.assertNotIn("sent", status.lower())
+        self.assertEqual(status, "")
         self.assertEqual(len(self.posts), 1)
 
     def test_reopening_after_success_resets_status_and_sends_nothing(self):
@@ -350,16 +331,15 @@ class Phase8ABrowserTests(unittest.TestCase):
         self.route_submit(lambda: (200, "true"))
         self.open_report()
         self.fill_report()
-        self.generate()
         self.send()
-        self.wait_status("Submitted")
+        self.wait_status("Report received")
 
         self.page.click("#close-report")
         self.page.wait_for_function("() => !document.getElementById('report-dialog').open")
         self.open_report()
         self.page.wait_for_timeout(300)
         self.assertEqual(self.status_text(), "")
-        self.assertTrue(self.page.locator("#report-preview").is_hidden())
+        self.assertEqual(self.page.locator("#report-dialog pre").count(), 0)
         self.assertEqual(len(self.posts), 1)
 
     def test_validation_bounds(self):
@@ -369,6 +349,7 @@ class Phase8ABrowserTests(unittest.TestCase):
 
         # Bypass maxlength to prove the JS validator enforces the limits.
         self.page.select_option("#report-property", "bellagio-las-vegas")
+        self.page.locator("#report-details summary").click()
         self.page.select_option("#report-field", "minimum_bet")
         self.page.evaluate(
             "() => { document.getElementById('report-observed').value = 'x'.repeat(1001); }"
@@ -401,7 +382,7 @@ class Phase8ABrowserTests(unittest.TestCase):
 
         # Nothing was sent while validation failed.
         self.assertEqual(self.posts, [])
-        self.assertTrue(self.page.locator("#report-preview").is_hidden())
+        self.assertEqual(self.page.locator("#report-dialog pre").count(), 0)
 
     def test_unlisted_property_sends_null_id(self):
         self.open_page()
@@ -409,13 +390,13 @@ class Phase8ABrowserTests(unittest.TestCase):
         self.open_report()
         self.page.select_option("#report-property", "__other__")
         self.page.fill("#report-other-property", "Fictional Casino, Reno")
+        self.page.locator("#report-details summary").click()
         self.page.select_option("#report-field", "other")
         self.page.fill("#report-observed", "The advertised promotion was not honored.")
         self.page.fill("#report-notes", "")
         self.page.fill("#report-evidence", "")
-        self.generate()
         self.send()
-        self.wait_status("Submitted")
+        self.wait_status("Report received")
 
         payload = self.posts[0]["body"]["report"]
         self.assertIsNone(payload["property_id"])
@@ -424,12 +405,9 @@ class Phase8ABrowserTests(unittest.TestCase):
         self.assertIsNone(payload["notes"])
 
     # -- default production config --------------------------------------
-    def test_default_config_keeps_submission_off(self):
-        self.open_page(default_config=True)  # real repository config.js
-        config = self.page.evaluate("() => window.CASINO_DIRECTORY_CONFIG")
-        self.assertIsNone(config["reportEndpoint"])
-        self.assertEqual(config["reportPublishableKey"], "")
-        self.assertEqual(config["reportEndpointProduction"], PRODUCTION_ENDPOINT)
+    def test_disabled_config_keeps_online_submission_off(self):
+        self.open_page(config=_fixture_config(self.base).replace(TEST_KEY, ""))
+        self.route_submit(lambda: (200, "true"))
 
         self.open_report()
         self.assertTrue(self.page.locator("#send-report").is_hidden())
@@ -440,10 +418,47 @@ class Phase8ABrowserTests(unittest.TestCase):
             "/privacy-policy.html",
         )
         self.fill_report()
-        self.generate()
+        self.page.get_by_role("button", name="Open email draft").click()
+        self.wait_status("Nothing has been sent")
         self.assertEqual(self.posts, [])
-        # Local-only copy still says nothing was sent.
-        self.assertIn("Nothing has been sent", self.status_text())
+
+
+    def test_one_click_from_casino_card_without_extra_fields(self):
+        page = self.open_page()
+        page.set_viewport_size({"width": 390, "height": 844})
+        self.assertTrue(page.get_by_role("link", name="Home", exact=True).first.is_visible())
+        self.route_submit(lambda: (200, 'true'))
+        page.locator('[data-report-property="bellagio-las-vegas"]').click()
+        self.assertEqual(page.locator('#report-property').input_value(), 'bellagio-las-vegas')
+        self.assertFalse(page.locator('#report-details').evaluate('(el) => el.open'))
+        self.assertTrue(page.get_by_role('button', name='Email this report instead').is_hidden())
+        page.get_by_label('What changed?').fill('Craps minimum was $15 on Saturday.')
+        page.screenshot(path='/root/.hermes/cache/scratch/directory-report-mobile.png')
+        page.get_by_role('button', name='Send report', exact=True).click()
+        self.wait_status('Report received')
+        self.assertEqual(len(self.posts), 1)
+        self.assertEqual(self.posts[0]['body']['report']['field'], 'other')
+        self.assertEqual(page.locator('#report-dialog pre').count(), 0)
+        self.assertNotRegex(page.locator('body').inner_text(), r'\bJSON\b')
+
+    def test_fallback_preserves_observation_and_has_no_code(self):
+        page = self.open_page()
+        self.route_submit(lambda: (503, '{}'))
+        self.open_report()
+        page.get_by_role('button', name='Send report').click()
+        self.assertTrue(page.locator('#report-property-error').is_visible())
+        self.assertTrue(page.locator('#report-observed-error').is_visible())
+        self.assertEqual(self.posts, [])
+        page.select_option('#report-property', '__other__')
+        page.get_by_label('Casino name and city').fill('Test Casino, Reno')
+        page.get_by_label('What changed?').fill('The minimum moved to $15.')
+        page.get_by_role('button', name='Send report').click()
+        self.wait_status('Your text is still here')
+        page.get_by_role('button', name='Email this report instead').click()
+        uri = page.locator('#email-report').get_attribute('data-mailto')
+        self.assertEqual(parse_qs(urlsplit(uri).query)['body'][0],
+                         'Casino: Test Casino, Reno\n\nThe minimum moved to $15.')
+        self.assertEqual(len(self.posts), 1)
 
 
 if __name__ == "__main__":

@@ -471,21 +471,6 @@ dialog::backdrop { background: rgba(2, 5, 10, .72); backdrop-filter: blur(3px); 
 }
 .error:empty { display: none; }
 [aria-invalid="true"] { border-color: var(--red) !important; }
-#report-preview {
-  margin: 12px 0 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #0a0f17;
-  color: #cfe0f5;
-  font-size: .78rem;
-  line-height: 1.5;
-  overflow: auto;
-  max-height: 260px;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-#report-preview:empty { display: none; }
 .report-status { margin: 10px 0 0; font-size: .84rem; color: var(--muted); }
 .report-status.ok { color: var(--green); }
 .report-status.warn { color: var(--amber); }
@@ -523,4 +508,13 @@ dialog::backdrop { background: rgba(2, 5, 10, .72); backdrop-filter: blur(3px); 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
+}
+
+.nav .home-button { color: var(--text); border: 1px solid currentColor; }
+#report-form [hidden] { display: none; }
+#report-details { margin: 12px 0; }
+#report-details summary { cursor: pointer; padding: 8px 0; }
+.dialog-note { margin-top: 14px; }
+@media (max-width: 560px) {
+  .dialog-actions .btn { width: 100%; }
 }
